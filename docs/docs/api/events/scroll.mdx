@@ -15,7 +15,7 @@ boolean onScroll(MinecraftClient client, @Nullable ClientWorld world, @Nullable 
 ```
 The interface also provides the following method:
 ```java
-/* Sends a ScrollActionPayload to the server, triggering ServerScrollEvent on the passed channel. */
+/* Sends a scroll action payload to the server, triggering ServerScrollEvent on the passed channel. */
 default void sync(Identifier channel, double scrollAmount);
 ```
 This class also provides an abstract definition for the client scroll event, which lets you filter for a specific item in a specific hand:

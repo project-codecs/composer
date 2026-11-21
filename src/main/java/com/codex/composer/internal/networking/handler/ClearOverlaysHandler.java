@@ -1,26 +1,12 @@
 package com.codex.composer.internal.networking.handler;
 
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import com.codex.composer.api.v1.networking.context.ClientContext;
+import com.codex.composer.api.v1.networking.struct.PacketHandler;
 import com.codex.composer.api.v1.overlay.OverlayManager;
-import com.codex.composer.internal.networking.ClearOverlaysPayload;
 
-//? if <=1.20.4 {
-/*import net.fabricmc.fabric.api.networking.v1.PacketSender;
-import net.minecraft.client.network.ClientPlayerEntity;
-*///? }
-
-//? if <=1.20.4 {
-/*public class ClearOverlaysHandler implements ClientPlayNetworking.PlayPacketHandler<ClearOverlaysPayload> {
-*///?} else {
-public class ClearOverlaysHandler implements ClientPlayNetworking.PlayPayloadHandler<ClearOverlaysPayload> {
-//?}
-    @Override
-    //? if <=1.20.4 {
-    /*public void receive(ClearOverlaysPayload payload, ClientPlayerEntity player, PacketSender sender) {
-    *///? } else {
-    public void receive(ClearOverlaysPayload payload, ClientPlayNetworking.Context context) {
-    //? }
-        if (payload.queue()) OverlayManager.getInstance().clearQueue();
-        if (payload.visible()) OverlayManager.getInstance().clearVisible();
+public class ClearOverlaysHandler implements PacketHandler.Handler2<ClientContext, Boolean, Boolean> {
+    public void handle(Boolean visible, Boolean queue, ClientContext context) {
+        if (queue) OverlayManager.getInstance().clearQueue();
+        if (visible) OverlayManager.getInstance().clearVisible();
     }
 }

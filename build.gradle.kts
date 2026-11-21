@@ -3,21 +3,21 @@ plugins {
     id("me.modmuss50.mod-publish-plugin")
     id("net.fabricmc.fabric-loom-remap")
     id("org.moddedmc.wiki.toolkit")
-
     id("maven-publish")
     id("java")
 }
 
-@Suppress("UnstableApiUsage")
-val buildNum: String =
-    providers.environmentVariable("GITHUB_RUN_NUMBER")
-        .filter { it.isNotBlank() }
-        .map { "build.$it" }
-        .orElse("local")
-        .get()
+fun prop(key: String): String? = sc.properties.getOrNull<String>(key)
 
-version = "${property("mod.version")}+mc${sc.current.version}"
-base.archivesName = property("mod.archives_base_name").toString()
+val buildNum = providers.environmentVariable("GITHUB_RUN_NUMBER")
+    .filter { it.isNotBlank() }
+    .map { "build.$it" }
+    .orElse("local")
+    .get()
+
+group = prop("mod.group")!!
+version = "${prop("mod.version")}+mc${sc.current.version}"
+base.archivesName = prop("mod.archives_base_name")
 
 val requiredJava = when {
     sc.current.parsed >= "26" -> JavaVersion.VERSION_25
@@ -27,52 +27,46 @@ val requiredJava = when {
     else -> JavaVersion.VERSION_1_8
 }
 
-fun env(key: String): String {
-    return providers.environmentVariable(key).orElse("").get()
-}
-
-fun present(key: String): Boolean {
-    return providers.environmentVariable(key).isPresent
-}
+fun env(key: String): String = providers.environmentVariable(key).orElse("").get()
+fun present(key: String): Boolean = providers.environmentVariable(key).isPresent
 
 repositories {
-    fun strictMaven(url: String, alias: String, vararg groups: String) = exclusiveContent {
+    fun strictMaven(url: String, alias: String, mavenGroup: String) = exclusiveContent {
         forRepository { maven(url) { name = alias } }
-        filter { groups.forEach(::includeGroup) }
+        filter { includeGroup(mavenGroup) }
     }
 
     strictMaven("https://www.cursemaven.com", "CurseForge", "curse.maven")
     strictMaven("https://api.modrinth.com/maven", "Modrinth", "maven.modrinth")
-    strictMaven("https://maven.ladysnake.org/releases", "Ladysnake")
-    strictMaven("https://maven.terraformersmc.com/", "Terraformers")
-    strictMaven("https://maven.nucleoid.xyz/", "Nucleoid")
-    strictMaven("https://repo.codemc.io/repository/relativitymc/", "RelativityMc")
-    strictMaven("https://maven.sinytra.org", "Sinytra")
-    strictMaven("https://dl.cloudsmith.io/public/project-codex/ambarella/maven/", "Codex/Ambarella")
+    maven("https://maven.ladysnake.org/releases") { name = "Ladysnake" }
+    maven("https://maven.terraformersmc.com/") { name = "Terraformers" }
+    maven("https://maven.nucleoid.xyz/") { name = "Nucleoid" }
+    maven("https://repo.codemc.io/repository/relativitymc/") { name = "RelativityMc" }
+    maven("https://maven.sinytra.org") { name = "Sinytra" }
+    maven("https://dl.cloudsmith.io/public/project-codex/ambarella/maven/") { name = "Codex/Ambarella" }
 
     mavenCentral()
 }
 
-dependencies  {
-    fun yarn(): String { return if (sc.current.parsed <= "1.21.11") "net.fabricmc:yarn" else "org.relativitymc:modern-yarn" }
-    
+dependencies {
+    val yarn = if (sc.current.parsed <= "1.21.11") "net.fabricmc:yarn" else "org.relativitymc:modern-yarn"
     minecraft("com.mojang:minecraft:${sc.current.version}")
-    mappings("${yarn()}:${property("deps.yarn")}:v2")
-    modImplementation("net.fabricmc:fabric-loader:${property("deps.fabric_loader")}")
-    modImplementation("net.fabricmc.fabric-api:fabric-api:${property("deps.fabric_api")}")
+    mappings("$yarn:${prop("deps.yarn")}:v2")
+    modImplementation("net.fabricmc:fabric-loader:${prop("deps.fabric_loader")}")
+    modImplementation("net.fabricmc.fabric-api:fabric-api:${prop("deps.fapi")}")
 
-    testImplementation(platform("org.junit:junit-bom:${property("junit_version")}"))
+    testImplementation(platform("org.junit:junit-bom:${prop("deps.junit")}"))
     testImplementation("org.junit.jupiter:junit-jupiter")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 
-    implementation("com.codex:ambarella:${property("ambarella_version")}")
-    include("com.codex:ambarella:${property("ambarella_version")}")
+    implementation("com.codex:ambarella:${prop("deps.ambarella")}")
+    include("com.codex:ambarella:${prop("deps.ambarella")}")
 
-    sc.constants["dev"]?.let {
-        if (it) {
-            if (sc.current.version == "1.21.11") modRuntimeOnly("org.sinytra:wiki-exporter-fabric:${property("r.deps.wiki_exporter")}")
-            modLocalRuntime("com.terraformersmc:modmenu:${property("r.deps.mod_menu")}")
+    if (sc.constants["dev"] == true) {
+        if (sc.current.version == "1.21.11") {
+            modRuntimeOnly("org.sinytra:wiki-exporter-fabric:${prop("r.deps.wiki_exporter")}")
         }
+        modLocalRuntime("com.terraformersmc:modmenu:${prop("r.deps.mod_menu")}")
     }
 }
 
@@ -84,15 +78,18 @@ wiki {
 }
 
 loom {
-    accessWidenerPath = project.file("src/main/resources/${property("mod.mc_title")}.accesswidener")
+    accessWidenerPath = sc.process(
+        rootProject.file("src/main/resources/composer.accesswidener"),
+        "build/processer.accesswidener"
+    )
 
     decompilerOptions.named("vineflower") {
         options.put("mark-corresponding-synthetics", "1")
     }
 
     runConfigs.all {
-        ideConfigGenerated(true)
-        runDir = "../../run"
+        generateRunConfig = true
+        runDirectory = rootProject.file("run")
     }
 
     if (sc.current.parsed >= "26.1.2") {
@@ -117,39 +114,39 @@ val canPublish = present("CLOUDSMITH_USERNAME") && present("CLOUDSMITH_API_KEY")
 tasks {
     processResources {
         val props = mapOf(
-            "id" to project.property("mod.id"),
-            "name" to project.property("mod.name"),
-            "version" to project.property("mod.version"),
-            "minecraft" to project.property("mod.mc_dep"),
-            "loader" to project.property("deps.fabric_loader"),
-            "fapi" to project.property("deps.fabric_api"),
-            "aw" to project.property("mod.mc_title")
+            "id" to prop("mod.id"),
+            "name" to prop("mod.name"),
+            "version" to prop("mod.version"),
+            "minecraft" to prop("mod.mc_dep"),
+            "loader" to prop("deps.fabric_loader"),
+            "fapi" to prop("deps.fapi")
         )
-
-        props.forEach { (key, value) -> inputs.property(key, value) }
-
+        inputs.properties(props)
         filesMatching("fabric.mod.json") { expand(props) }
 
         val mixinJava = "JAVA_${requiredJava.majorVersion}"
+        inputs.property("mixinJava", mixinJava)
         filesMatching("*.mixins.json") { filter { line -> line.replace($$"${java}", mixinJava) } }
     }
 
     register<Delete>("cleanArtifacts") {
+        description = "Cleans the /artifacts directory."
         delete(rootProject.file("artifacts"))
     }
 
     register<Copy>("buildAndCollect") {
+        description = "Builds all subprojects and copies their libs to main /build"
         group = "build"
-        from(remapJar.map { it.archiveFile }, remapSourcesJar.map { it.archiveFile })
-        into(rootProject.layout.buildDirectory.file("libs/${project.property("mod.version")}"))
+        from(remapJar.flatMap { it.archiveFile }, remapSourcesJar.flatMap { it.archiveFile })
+        into(rootProject.layout.buildDirectory.dir("libs/${prop("mod.version")}"))
         dependsOn("build")
     }
 
     register<Copy>("collectArtifacts") {
+        description = "Copies all mod jar files to /artifacts."
         group = "build"
         dependsOn("buildAndCollect")
-
-        from(remapJar.map { it.archiveFile })
+        from(remapJar.flatMap { it.archiveFile })
         into(rootProject.file("artifacts"))
     }
 
@@ -165,36 +162,24 @@ tasks {
             if (!canPublish) {
                 logger.lifecycle(
                     """
-                Running a cloudsmith dry-run because no username or API key provided for ${project.path}. 
-                Would publish:
-                  groupId: ${project.group}
-                  artifactId: ${base.archivesName.get()}
-                  version: ${project.version}
-                  repository: cloudsmith
-                With project properties:
-                  id: ${project.property("mod.id")},
-                  name: ${project.property("mod.name")},
-                  version: ${project.property("mod.version")},
-                  group: ${project.property("mod.group")},
-                  minecraft: ${project.property("mod.mc_dep")},
-                  loader: ${project.property("deps.fabric_loader")},
-                  fapi: ${project.property("deps.fabric_api")},
-                """.trimIndent()
+                    Running a Cloudsmith dry run for ${project.path} because credentials are missing.
+                    Would publish ${prop("mod.group")}:${prop("mod.archives_base_name")}:${project.version} to Cloudsmith.
+                    Minecraft: ${prop("mod.mc_dep")}
+                    Fabric Loader: ${prop("deps.fabric_loader")}
+                    Fabric API: ${prop("deps.fapi")}
+                    """.trimIndent()
                 )
             }
             canPublish
         }
     }
 
-    withType<AbstractArchiveTask>().configureEach {
-        if (name == "remapJar" || name == "sourcesJar") {
-            archiveFileName.set(
-                "${base.archivesName.get()}-" +
-                "${project.property("mod.version")}+" +
-                "$buildNum-mc${sc.current.version}" +
-                if (name == "remapSourcesJar") "-sources.jar" else ".jar"
-            )
-        }
+    val archiveBase = "${prop("mod.archives_base_name")}-${prop("mod.version")}+$buildNum-mc${sc.current.version}"
+    remapJar {
+        archiveFileName.set("$archiveBase.jar")
+    }
+    remapSourcesJar {
+        archiveFileName.set("$archiveBase-sources.jar")
     }
 }
 
@@ -203,33 +188,32 @@ val regex = Regex("""## \[\d+(?:\.\d+)*\] - \d{4}-\d{2}-\d{2}[\s\S]*?(?=\n## \[|
 val latestChange = regex.find(changelogText)?.value ?: "No changelog available"
 
 publishMods {
-    file = tasks.remapJar.map { it.archiveFile.get() }
-    displayName = "${property("mod.version")} for ${property("mod.mc_title")}"
-    version = "${property("mod.version")}-$buildNum+mc${sc.current.version}"
+    file = tasks.remapJar.flatMap { it.archiveFile }
+    displayName = "${prop("mod.version")} for ${sc.current}"
+    version = "${prop("mod.version")}-$buildNum+mc${sc.current.version}"
     changelog = latestChange
-    type = if (sc.current.parsed >= "26") BETA else when (property("mod.release").toString().lowercase()) {
+    type = if (sc.current.parsed >= "26") BETA else when (val release = prop("mod.release")!!.lowercase()) {
         "stable" -> STABLE
         "beta" -> BETA
         "alpha" -> ALPHA
-        else -> error("Invalid mod.release: ${property("mod.release")}")
+        else -> error("Invalid mod.release: $release")
     }
     modLoaders.add("fabric")
-
     dryRun = !present("MODRINTH_TOKEN")
 
     modrinth {
-        projectId = property("publish.modrinth") as String
+        projectId = prop("publish.modrinth")
         accessToken = env("MODRINTH_TOKEN")
-        minecraftVersions.addAll(property("mod.mc_targets").toString().split(' '))
+        minecraftVersions.addAll(sc.properties.rawOrNull("mod", "mc_targets")?.asList().orEmpty().map { it.toString() })
 
         requires {
             slug = "fabric-api"
-            version = project.property("deps.fabric_api").toString()
+            version = prop("deps.fapi")
         }
 
         optional {
             slug = "modmenu"
-            version = project.property("r.deps.mod_menu").toString()
+            version = prop("r.deps.mod_menu")
         }
     }
 }
@@ -237,16 +221,15 @@ publishMods {
 modrinth {
     syncBodyFrom = rootProject.file("README.md").readText()
     token = env("MODRINTH_TOKEN")
-    projectId = project.property("publish.modrinth").toString()
+    projectId = prop("publish.modrinth")
 }
 
 publishing {
     publications {
         create<MavenPublication>("mavenJava") {
             from(components["java"])
-
-            groupId = property("mod.group") as String
-            artifactId = property("mod.archives_base_name").toString()
+            groupId = prop("mod.group")
+            artifactId = prop("mod.archives_base_name")
             version = project.version.toString()
         }
     }
@@ -254,7 +237,6 @@ publishing {
     repositories {
         maven("https://maven.cloudsmith.io/project-codex/composer/") {
             name = "cloudsmith"
-
             credentials {
                 username = env("CLOUDSMITH_USERNAME")
                 password = env("CLOUDSMITH_API_KEY")

@@ -9,7 +9,7 @@
   "license": "All-Rights-Reserved",
   "icon": "assets/composer/icon.png",
   "environment": "*",
-  "accessWidener": "${aw}.accesswidener",
+  "accessWidener": "composer.accesswidener",
   "entrypoints": {
     "fabric-datagen": [
       "com.codex.composer.internal.data.ComposerDataGenerator"

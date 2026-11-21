@@ -1,7 +1,7 @@
 package com.codex.composer.internal.command;
 
 import com.codex.composer.api.v1.util.command.ComposerCommand;
-import com.codex.composer.internal.networking.ShowCreditsPayload;
+import com.codex.composer.internal.networking.ModNetworking;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -34,7 +34,7 @@ public class CreditsCommand extends ComposerCommand {
         CreditsType type = CreditsTypeArgumentType.get(ctx, "type");
         List<ServerPlayerEntity> players = (List<ServerPlayerEntity>) EntityArgumentType.getPlayers(ctx, "for"); // Safe to type cast because internally it is an ArrayList<SPE>
 
-        players.forEach(player -> ServerPlayNetworking.send(player, new ShowCreditsPayload(type.credits, type.poem)));
+        players.forEach(player -> ServerPlayNetworking.send(player, ModNetworking.SHOW_CREDITS.of(type.credits, type.poem)));
 
         return success(ctx, Text.translatable("composer.credits.success" + type.suffix, players.size()));
     }

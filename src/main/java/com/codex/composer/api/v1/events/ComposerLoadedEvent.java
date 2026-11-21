@@ -7,6 +7,7 @@ import net.fabricmc.fabric.api.event.EventFactory;
 import net.fabricmc.loader.api.ModContainer;
 import net.minecraft.registry.Registry;
 
+@Deprecated(since = "5.4", forRemoval = true)
 public class ComposerLoadedEvent {
     public static final Event<ComposerCommonLoad> EVENT = EventFactory.createArrayBacked(ComposerCommonLoad.class, callbacks -> (container, overlays) -> {
         for (ComposerCommonLoad callback : callbacks) callback.run(container, overlays);

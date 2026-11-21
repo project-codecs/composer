@@ -1,5 +1,8 @@
 package com.codex.composer.api.v1.overlay;
 
+import com.codex.composer.api.v1.networking.struct.PacketEndec;
+import com.codex.composer.internal.networking.ModNetworking;
+import com.codex.composer.internal.overlay.OverlayHandler;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
@@ -14,7 +17,6 @@ import com.codex.ambarella.api.v1.util.math.Vec2d;
 import com.codex.composer.api.v1.util.misc.PacketSerializer;
 import com.codex.composer.api.v1.util.render.Opacitator;
 import com.codex.composer.internal.Composer;
-import com.codex.composer.internal.networking.ShowOverlayPayload;
 import net.minecraft.text.Text;
 import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
@@ -31,8 +33,10 @@ import net.minecraft.client./^? if >=26.2 { ^//^render^//^? } else { ^/gl/^? }^/
 *///? }
 
 public class Overlays {
+    public static final PacketEndec<Overlay> ENDEC = PacketEndec.of(OverlayHandler::writeToPacket, OverlayHandler::readFromPacket);
+
     public static <T extends Overlay> void send(ServerPlayerEntity player, T overlay) {
-        ServerPlayNetworking.send(player, new ShowOverlayPayload<>(overlay));
+        ServerPlayNetworking.send(player, ModNetworking.SHOW_OVERLAY.of(overlay));
     }
 
     public static void sendTextured(ServerPlayerEntity player, Identifier texture, Overlay.Anchor anchor, AnimatedOverlay.Animation animation, double scale, int duration) {

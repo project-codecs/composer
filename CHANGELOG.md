@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [5.4] - 2026-11-21
+
+### Added
+- Version-agnostic builder-based packet system by @zn0n_
+
+### Changed
+- Transferred to data-based versions & properties for ease of use by @zn0n_
+- Transferred to single stonecutter-processed access widener for ease of use by @zn0n_
+- Transferred to automata packets by @zn0n_
+- Un-deprecated ComposerPostInitialization over ComposerLoadedEvent due to registration ordering by @zn0n_
+
 ## [5.3.1] - 2026-11-09
 
 ### Changed

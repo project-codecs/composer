@@ -1,6 +1,7 @@
 package com.codex.composer.internal.command;
 
 import com.codex.ambarella.api.v1.util.misc.PredicateVoid;
+import com.codex.composer.internal.networking.ModNetworking;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.BoolArgumentType;
 import com.mojang.brigadier.arguments.DoubleArgumentType;
@@ -24,7 +25,6 @@ import com.codex.composer.api.v1.overlay.impl.Overlay;
 import com.codex.composer.api.v1.util.command.AnimatedOverlayAnimationArgumentType;
 import com.codex.composer.api.v1.util.command.ColorArgumentType;
 import com.codex.composer.api.v1.util.command.OverlayAnchorArgumentType;
-import com.codex.composer.internal.networking.ClearOverlaysPayload;
 
 import static net.minecraft.server.command.CommandManager.*;
 import static com.codex.composer.api.v1.overlay.Overlays.*;
@@ -33,7 +33,11 @@ public class OverlayCommand extends ComposerCommand {
     @Override
     public void register(CommandDispatcher<ServerCommandSource> dispatcher, CommandRegistryAccess registryAccess, CommandManager.RegistrationEnvironment environment) {
         dispatcher.register(
-                literal("overlay")
+                //? if <=1.21.10 {
+                literal("overlay").requires(source -> source.hasPermissionLevel(2))
+                //? } else {
+                /*literal("overlay").requires(CommandManager.requirePermissionLevel(CommandManager.ADMINS_CHECK))
+                *///? }
                         .then(constructClear())
                         .then(constructText())
                         .then(constructTexture())
@@ -43,12 +47,12 @@ public class OverlayCommand extends ComposerCommand {
                 literal("clear_overlays")
                         .requires(PredicateVoid::always)
                         .then(
-                                argument("credits", BoolArgumentType.bool()).then(
-                                        argument("poem", BoolArgumentType.bool()).executes(ctx -> {
+                                argument("visible", BoolArgumentType.bool()).then(
+                                        argument("queue", BoolArgumentType.bool()).executes(ctx -> {
                                             ServerPlayerEntity player = ctx.getSource().getPlayerOrThrow();
-                                            boolean visible = ctx.getArgument("credits", Boolean.class);
-                                            boolean queue = ctx.getArgument("poem", Boolean.class);
-                                            ServerPlayNetworking.send(player, new ClearOverlaysPayload(visible, queue));
+                                            boolean visible = ctx.getArgument("visible", Boolean.class);
+                                            boolean queue = ctx.getArgument("queue", Boolean.class);
+                                            ServerPlayNetworking.send(player, ModNetworking.CLEAR_OVERLAYS.of(visible, queue));
                                             if (visible && queue) return success(ctx, Text.translatable("composer.overlay.cleared_all"));
                                             else if (visible) return success(ctx, Text.translatable("composer.overlay.cleared_all_visible"));
                                             else return success(ctx, Text.translatable("composer.overlay.cleared_all_queued"));
@@ -151,7 +155,7 @@ public class OverlayCommand extends ComposerCommand {
             ServerPlayerEntity player = ctx.getSource().getPlayerOrThrow();
             boolean visible = ctx.getArgument("credits", Boolean.class);
             boolean queue = ctx.getArgument("poem", Boolean.class);
-            ServerPlayNetworking.send(player, new ClearOverlaysPayload(visible, queue));
+            ServerPlayNetworking.send(player, ModNetworking.CLEAR_OVERLAYS.of(visible, queue));
             if (visible && queue) return success(ctx, Text.translatable("composer.overlay.cleared_all_for", player.getName()));
             else if (visible) return success(ctx, Text.translatable("composer.overlay.cleared_all_visible_for", player.getName()));
             else return success(ctx, Text.translatable("composer.overlay.cleared_all_queued_for", player.getName()));

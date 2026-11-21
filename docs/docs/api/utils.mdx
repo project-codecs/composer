@@ -30,7 +30,7 @@ public class CreditsCommand extends ComposerCommand {
         CreditsType type = CreditsTypeArgumentType.get(ctx, "type");
         List<ServerPlayerEntity> players = (List<ServerPlayerEntity>) EntityArgumentType.getPlayers(ctx, "for");
 
-        players.forEach(player -> ServerPlayNetworking.send(player, new ShowCreditsPayload(type.credits, type.poem)));
+        players.forEach(player -> ServerPlayNetworking.send(player, ModNetworking.SHOW_CREDITS.of(type.credits, type.poem)));
 
         return success(ctx, Text.translatable("composer.credits.success" + type.suffix, players.size()));
     }

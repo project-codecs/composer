@@ -55,10 +55,7 @@ public class ComposerClient implements ClientModInitializer {
 
         ClientTickEvents.START_CLIENT_TICK.register(OverlayHandler::tick);
 
-        ClearOverlaysPayload.registerHandler();
-        ShowOverlayPayload.registerHandler();
-        ShowCreditsPayload.registerHandler();
-
         ModTooltips.initialize();
+        ModNetworking.initializeClient();
     }
 }

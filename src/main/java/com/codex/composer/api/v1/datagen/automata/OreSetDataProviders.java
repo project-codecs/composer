@@ -181,8 +181,8 @@ public class OreSetDataProviders {
             //? if >1.20.1 {
             for (OreSet set : OreSet.allOf(modId)) tags(set, (tag, block) -> TypedTagBuilder.of(getTagBuilder(tag), Registries.BLOCK).add(block));
             //? } else {
-//            for (OreSet set : OreSet.allOf(modId)) tags(set, (tag, block) -> getOrCreateTagBuilder(tag).add(block));
-            //? }
+            /*for (OreSet set : OreSet.allOf(modId)) tags(set, (tag, block) -> getOrCreateTagBuilder(tag).add(block));
+            *///? }
         }
 
         @Override

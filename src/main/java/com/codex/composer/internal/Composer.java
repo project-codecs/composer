@@ -7,6 +7,7 @@ import com.codex.composer.api.v1.registry.ComposerRegistries;
 import com.codex.composer.api.v1.util.misc.CachedLogger;
 import com.codex.composer.internal.command.*;
 import com.codex.composer.internal.data.loader.MultiblockLoader;
+import com.codex.composer.internal.networking.ModNetworking;
 import com.codex.composer.internal.registry.*;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
@@ -20,7 +21,6 @@ import org.apache.logging.log4j.Logger;
 import com.codex.composer.internal.runtime.ServerHolderImpl;
 import com.codex.composer.api.v1.util.misc.AbstractPseudoRegistry;
 import com.codex.composer.api.v1.util.misc.EventStacker;
-import com.codex.composer.internal.networking.ScrollActionPayload;
 import net.fabricmc.loader.api.FabricLoader;
 
 //? if >=26.2 {
@@ -33,12 +33,6 @@ import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
 import net.fabricmc.loader.api.ModContainer;
 import net.fabricmc.loader.api.metadata.CustomValue;
 import net.fabricmc.loader.api.metadata.ModMetadata;
-//? }
-
-//? if >=1.20.6 {
-import com.codex.composer.internal.networking.ClearOverlaysPayload;
-import com.codex.composer.internal.networking.ShowCreditsPayload;
-import com.codex.composer.internal.networking.ShowOverlayPayload;
 //? }
 
 public class Composer implements ModInitializer {
@@ -74,6 +68,7 @@ public class Composer implements ModInitializer {
         ModSounds.initialize();
         ModBlocks.initialize();
         ModItems.initialize();
+        ModNetworking.initialize();
 
         ServerTickEvents./*~ if !legacy 'WORLD' -> 'LEVEL' {*/END_WORLD_TICK/*~}*/.register(MultiblockController::processPending);
         ServerBlockEntityEvents.BLOCK_ENTITY_LOAD.register(MultiblockController::onLoad);
@@ -84,14 +79,6 @@ public class Composer implements ModInitializer {
 
         ModRegistries.initialize();
         ModOverlaySerializers.initialize();
-
-        ScrollActionPayload.registerHandler();
-
-        //? if >=1.20.6 {
-        ClearOverlaysPayload.registerPacket();
-        ShowCreditsPayload.registerPacket();
-        ShowOverlayPayload.registerPacket();
-        //?}
 
         EventStacker.registerAll(
                 CommandRegistrationCallback.EVENT,

@@ -11,7 +11,6 @@ stonecutter parameters {
     constants["release"] = providers.gradleProperty("release").map(String::toBoolean).orElse(true).get()
     constants["dev"] = providers.gradleProperty("dev").map(String::toBoolean).orElse(false).get()
     constants["legacy"] = current.parsed < "26"
-    dependencies["fapi"] = node.project.property("deps.fabric_api") as String
 
     replacements {
         string(current.parsed >= "26") {
@@ -25,5 +24,9 @@ stonecutter parameters {
             replace("WHITE_WOOL", "WOOLS.white()")
             replace("BROWN_WOOL", "WOOLS.brown()")
         }
+    }
+
+    properties {
+        tags(current.version)
     }
 }
