@@ -24,10 +24,10 @@ jobs:
     steps:
       - name: Tell me why
         run: |
-            echo "user length: ${#CLOUDSMITH_USER}"
+            echo "user length: ${#CLOUDSMITH_USERNAME}"
             echo "key length: ${#CLOUDSMITH_API_KEY}"
         env:
-            CLOUDSMITH_USER: ${{ secrets.CLOUDSMITH_USER }}
+            CLOUDSMITH_USERNAME: ${{ secrets.CLOUDSMITH_USERNAME }}
             CLOUDSMITH_API_KEY: ${{ secrets.CLOUDSMITH_API_KEY }}
 
       - name: Checkout
