@@ -27,6 +27,9 @@ import java.time.format.DateTimeFormatter;
 import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
 
+//? if >=26.4
+//import net.minecraft.command.suggestion.LiteralSuggestionType;
+
 public class RegistryCommand extends ComposerCommand {
     public static final RegistryCommand INSTANCE = new RegistryCommand();
 
@@ -41,13 +44,19 @@ public class RegistryCommand extends ComposerCommand {
                         .then(CommandManager.literal("dump")
                                 .then(CommandManager.literal("pseudo")
                                         .then(CommandManager.argument("id", IdentifierArgumentType.identifier())
+                                                //? if <=26.3
                                                 .suggests(this::pseudoRegistries)
+                                                //? if >=26.4
+                                                //.suggests(LiteralSuggestionType.provider(pseudoRegistryIds()))
                                                 .executes(this::dumpPseudoRegistry)
                                         )
                                 )
                                 .then(CommandManager.literal("vanilla")
                                         .then(CommandManager.argument("id", IdentifierArgumentType.identifier())
+                                                //? if <=26.3
                                                 .suggests(this::registries)
+                                                //? if >=26.4
+                                                //.suggests(LiteralSuggestionType.provider(vanillaRegistryIds()))
                                                 .executes(this::dumpRegistry)
                                         )
                                 )
@@ -68,9 +77,7 @@ public class RegistryCommand extends ComposerCommand {
         Identifier id = ctx.getArgument("id", Identifier.class);
         AbstractPseudoRegistry<?> registry = AbstractPseudoRegistry.registry(id);
 
-        if (registry == null) {
-            return error(ctx, Text.literal("Registry not found: " + id));
-        }
+        if (registry == null) return error(ctx, Text.literal("Registry not found: " + id));
 
         return takeDump(ctx, id, writer -> {
             for (var entry : registry.getAll().entrySet()) {
@@ -180,4 +187,19 @@ public class RegistryCommand extends ComposerCommand {
     protected Text buildPrefix() {
         return wrapBrackets(createGradient(Text.translatable("composer.registry.prefix"), 0xffaa00, 0xffff55));
     }
+
+    //? if >=26.4 {
+    /*private static String[] vanillaRegistryIds() {
+        return Registries.REGISTRIES.getKeys().stream()
+                .map(RegistryKey::getValue)
+                .map(Identifier::toString)
+                .toArray(String[]::new);
+    }
+
+    private static String[] pseudoRegistryIds() {
+        return AbstractPseudoRegistry.identified().stream()
+                .map(Identifier::toString)
+                .toArray(String[]::new);
+    }
+    *///?}
 }

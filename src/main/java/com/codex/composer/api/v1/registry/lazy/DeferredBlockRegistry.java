@@ -23,7 +23,7 @@ public class DeferredBlockRegistry extends EmptyDeferredRegistry {
     }
 
     public <T extends Block> T register(String name, BlockProvider<T> newBlock, AbstractBlock.Settings settings) {
-        //? minecraft: >=1.21.3 {
+        //? if >=1.21.3 {
         return register(name, newBlock.provide(settings.registryKey(RegistryKey.of(RegistryKeys.BLOCK, id(name)))));
         //? } else {
         /*return register(name, newBlock.provide(settings));

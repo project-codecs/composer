@@ -92,7 +92,7 @@ loom {
         runDirectory = rootProject.file("run")
     }
 
-    if (sc.current.parsed >= "26.1.2") {
+    if (sc.current.parsed >= "26") {
         useIntermediateMappings = true
         intermediaryUrl = $$"https://repo.codemc.io/repository/relativitymc/org/relativitymc/intermediary/%1$s/intermediary-%1$s-v2.jar"
     }
@@ -192,7 +192,7 @@ publishMods {
     displayName = "${prop("mod.version")} for ${sc.current}"
     version = "${prop("mod.version")}-$buildNum+mc${sc.current.version}"
     changelog = latestChange
-    type = if (sc.current.parsed >= "26") BETA else when (val release = prop("mod.release")!!.lowercase()) {
+    type = when (val release = prop("mod.release")!!.lowercase()) {
         "stable" -> STABLE
         "beta" -> BETA
         "alpha" -> ALPHA

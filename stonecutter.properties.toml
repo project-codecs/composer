@@ -11,7 +11,7 @@ deps.junit = "6.0.1"
 deps.ambarella = "0.3"
 
 ["1.20.1"]
-mod.mc_dep = ">=1.20.1 <=1.20.1"
+mod.mc_dep = "1.20.1"
 mod.mc_targets = ["1.20.1"]
 deps.fapi = "0.92.2+1.20.1"
 deps.fabric_loader = "0.16.4"
@@ -27,7 +27,7 @@ deps.yarn = "1.20.4+build.3"
 r.deps.mod_menu = "9.2.0"
 
 ["1.20.6"]
-mod.mc_dep = ">=1.20.6 <=1.20.6"
+mod.mc_dep = "1.20.6"
 mod.mc_targets = ["1.20.6"]
 deps.fapi = "0.100.8+1.20.6"
 deps.fabric_loader = "0.18.4"
@@ -40,7 +40,7 @@ mod.mc_targets = ["1.21", "1.21.1"]
 deps.fapi = "0.102.0+1.21"
 deps.fabric_loader = "0.18.4"
 deps.yarn = "1.21+build.9"
-r.deps.mod_menu = "11.0.3"
+r.deps.mod_menu = "11.0.5"
 
 ["1.21.3"]
 mod.mc_dep = ">=1.21.2 <=1.21.3"
@@ -48,23 +48,23 @@ mod.mc_targets = ["1.21.2", "1.21.3"]
 deps.fapi = "0.114.1+1.21.3"
 deps.fabric_loader = "0.18.4"
 deps.yarn = "1.21.3+build.2"
-r.deps.mod_menu = "12.0.0"
+r.deps.mod_menu = "12.0.1"
 
 ["1.21.4"]
-mod.mc_dep = ">=1.21.4 <=1.21.4"
+mod.mc_dep = "1.21.4"
 mod.mc_targets = ["1.21.4"]
 deps.fapi = "0.119.4+1.21.4"
 deps.fabric_loader = "0.17.3"
 deps.yarn = "1.21.4+build.8"
-r.deps.mod_menu = "13.0.3"
+r.deps.mod_menu = "13.0.4"
 
 ["1.21.5"]
-mod.mc_dep = ">=1.21.5 <=1.21.5"
+mod.mc_dep = "1.21.5"
 mod.mc_targets = ["1.21.5"]
 deps.fapi = "0.128.2+1.21.5"
 deps.fabric_loader = "0.18.4"
 deps.yarn = "1.21.5+build.1"
-r.deps.mod_menu = "14.0.0"
+r.deps.mod_menu = "14.0.2"
 
 ["1.21.6"]
 mod.mc_dep = ">=1.21.6 <=1.21.8"
@@ -72,45 +72,62 @@ mod.mc_targets = ["1.21.6", "1.21.7", "1.21.8"]
 deps.fapi = "0.128.2+1.21.6"
 deps.fabric_loader = "0.18.4"
 deps.yarn = "1.21.6+build.1"
-r.deps.mod_menu = "15.0.0"
+r.deps.mod_menu = "15.0.2"
 
 ["1.21.9"]
-mod.mc_dep = ">=1.21.9 <=1.21.9"
+mod.mc_dep = "1.21.9"
 mod.mc_targets = ["1.21.9"]
 deps.fapi = "0.134.1+1.21.9"
 deps.fabric_loader = "0.18.4"
 deps.yarn = "1.21.9+build.1"
-r.deps.mod_menu = "16.0.0-rc.2"
+r.deps.mod_menu = "16.0.1"
 
 ["1.21.10"]
-mod.mc_dep = ">=1.21.10 <=1.21.10"
+mod.mc_dep = "1.21.10"
 mod.mc_targets = ["1.21.10"]
 deps.fapi = "0.138.4+1.21.10"
 deps.fabric_loader = "0.18.4"
 deps.yarn = "1.21.10+build.3"
-r.deps.mod_menu = "16.0.0-rc.2"
+r.deps.mod_menu = "16.0.1"
 
 ["1.21.11"]
-mod.mc_dep = ">=1.21.11 <=1.21.11"
+mod.mc_dep = "1.21.11"
 mod.mc_targets = ["1.21.11"]
 deps.fapi = "0.140.2+1.21.11"
 deps.fabric_loader = "0.18.4"
 deps.yarn = "1.21.11+build.3"
-r.deps.mod_menu = "17.0.0-beta.1"
+r.deps.mod_menu = "17.0.1"
 r.deps.wiki_exporter = "2.2.1+1.21.11"
 
-["26.1.2"]
+["26.1"]
 mod.mc_dep = ">=26.1 <=26.1.2"
 mod.mc_targets = ["26.1", "26.1.1", "26.1.2"]
-deps.fapi = "0.147.0+26.1.2"
+deps.fapi = "0.145.1+26.1"
 deps.fabric_loader = "0.18.4"
-deps.yarn = "26.1.2+build.1"
-r.deps.mod_menu = "18.0.0"
+deps.yarn = "26.1+build.2"
+r.deps.mod_menu = "18.0.2"
 
 ["26.2"]
-mod.mc_dep = ">=26.2 <=26.2"
+mod.mc_dep = "26.2"
 mod.mc_targets = ["26.2"]
-deps.fapi = "0.158.0+26.2"
+deps.fapi = "0.161.0+26.2"
 deps.fabric_loader = "0.18.4"
-deps.yarn = "26.2+build.1"
-r.deps.mod_menu = "20.0.1"
+deps.yarn = "26.2+build.3"
+r.deps.mod_menu = "20.0.4"
+
+["26.3"]
+mod.mc_dep = "26.3"
+mod.mc_targets = ["26.3"]
+deps.fapi = "0.169.4+26.3"
+deps.fabric_loader = "0.19.3"
+deps.yarn = "26.3+build.2"
+r.deps.mod_menu = "21.0.3"
+
+["26.4"]
+mod.mc_dep = ">=26.4 <=26.4.1"
+mod.mc_targets = ["26.4", "26.4.1"]
+mod.release = "beta"
+deps.fapi = "0.169.4+26.4"
+deps.fabric_loader = "0.20.0"
+deps.yarn = "26.4+build.1"
+r.deps.mod_menu = "22.0.0-rc.1"

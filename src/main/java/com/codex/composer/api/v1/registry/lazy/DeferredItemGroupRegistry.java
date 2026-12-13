@@ -9,7 +9,7 @@ import net.minecraft.text.Text;
 
 import java.util.function.Supplier;
 
-//? legacy {
+//? if legacy {
 import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
 //? } else
 //import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab;

@@ -1,18 +1,32 @@
 package com.codex.composer.api.v1.util.command;
 
-import com.google.gson.JsonObject;
 import com.mojang.brigadier.StringReader;
-import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
+import java.util.concurrent.CompletableFuture;
+
+//? if <=26.3 {
+import com.google.gson.JsonObject;
+import com.mojang.brigadier.arguments.ArgumentType;
 import net.minecraft.command.CommandRegistryAccess;
 import net.minecraft.command.argument.serialize.ArgumentSerializer;
 import net.minecraft.network.PacketByteBuf;
+//? } else {
+/*import net.minecraft.network.codec.PacketCodec;
+import net.minecraft.network.codec.PacketCodecs;
+import com.codex.composer.internal.registry.ModArgumentTypes;
+*///? }
 
-import java.util.concurrent.CompletableFuture;
+//? if >=26.4 {
+/*import com.mojang.serialization.Codec;
+import net.minecraft.command.RegistrySource;
+import net.minecraft.command.argument.Argument;
+import net.minecraft.command.suggestion.SuggestionSource;
+*///? }
 
+//~ if >=26.4 'ArgumentType<' -> 'Argument.Free<'
 public class ColorArgumentType implements ArgumentType<Integer> {
     private static final char[] HEX_DIGITS = "0123456789ABCDEF".toCharArray();
     private final boolean includeAlpha;
@@ -21,21 +35,28 @@ public class ColorArgumentType implements ArgumentType<Integer> {
         this.includeAlpha = includeAlpha;
     }
 
+    //~ if >=26.4 'ColorArgumentType' -> 'com.mojang.brigadier.arguments.ArgumentType<Integer>'
     public static ColorArgumentType rgb() {
+        //? if <=26.3
         return new ColorArgumentType(false);
+
+        //? if >=26.4
+        //return new ColorArgumentType(false).createArgumentType();
     }
 
+    //~ if >=26.4 'ColorArgumentType' -> 'com.mojang.brigadier.arguments.ArgumentType<Integer>'
     public static ColorArgumentType rgba() {
+        //? if <=26.3
         return new ColorArgumentType(true);
+
+        //? if >=26.4
+        //return new ColorArgumentType(true).createArgumentType();
     }
 
     @Override
     public Integer parse(StringReader reader) throws CommandSyntaxException {
         int start = reader.getCursor();
-        if (!reader.canRead() || reader.peek() != '#') {
-            throw CommandSyntaxException.BUILT_IN_EXCEPTIONS.dispatcherParseException()
-                    .create("Color must start with #");
-        }
+        if (!reader.canRead() || reader.peek() != '#') throw CommandSyntaxException.BUILT_IN_EXCEPTIONS.dispatcherParseException().create("Color must start with #");
         reader.skip();
 
         StringBuilder hex = new StringBuilder();
@@ -43,10 +64,8 @@ public class ColorArgumentType implements ArgumentType<Integer> {
             hex.append(reader.read());
         }
 
-        if (hex.length() != 6 && (hex.length() != 8 && includeAlpha)) {
-            throw CommandSyntaxException.BUILT_IN_EXCEPTIONS.dispatcherParseException()
-                    .create("Color must be in #RRGGBB or #RRGGBBAA format");
-        }
+        boolean valid = hex.length() == 6 || (includeAlpha && hex.length() == 8);
+        if (!valid) throw CommandSyntaxException.BUILT_IN_EXCEPTIONS.dispatcherParseException().create("Color must be in #RRGGBB or #RRGGBBAA format");
 
         return (int) Long.parseLong(hex.toString(), 16);
     }
@@ -58,7 +77,11 @@ public class ColorArgumentType implements ArgumentType<Integer> {
     }
 
     @Override
+    //? if <=26.3 {
     public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> context, SuggestionsBuilder builder) {
+    //? } else {
+    /*public CompletableFuture<Suggestions> listSuggestions(CommandContext<? extends SuggestionSource> context, SuggestionsBuilder builder) {
+    *///? }
         String remaining = builder.getRemaining();
 
         if (!remaining.startsWith("#")) {
@@ -76,6 +99,7 @@ public class ColorArgumentType implements ArgumentType<Integer> {
         return builder.buildFuture();
     }
 
+    //? if <=26.3 {
     public enum Serializer implements ArgumentSerializer<ColorArgumentType, Serializer.Properties> {
         INSTANCE;
 
@@ -99,7 +123,7 @@ public class ColorArgumentType implements ArgumentType<Integer> {
             return new Properties(argumentType.includeAlpha);
         }
 
-        public static class Properties implements ArgumentSerializer.ArgumentTypeProperties<ColorArgumentType> {
+        public static class Properties implements ArgumentTypeProperties<ColorArgumentType> {
             private final boolean includeAlpha;
 
             public Properties(boolean includeAlpha) {
@@ -117,4 +141,19 @@ public class ColorArgumentType implements ArgumentType<Integer> {
             }
         }
     }
+    //?} else {
+    /*public static final Argument.Serializer<ColorArgumentType> SERIALIZER = new Serializer<>(
+            Codec.BOOL.optionalFieldOf("includeAlpha", false).xmap(ColorArgumentType::new, ColorArgumentType::includeAlpha),
+            PacketCodec.tuple(PacketCodecs.BOOLEAN, ColorArgumentType::includeAlpha, ColorArgumentType::new)
+    );
+
+    @Override
+    public Serializer<? extends Argument.Free<Integer>> getSerializer() {
+        return ModArgumentTypes.COLOR;
+    }
+
+    public boolean includeAlpha() {
+        return includeAlpha;
+    }
+    *///? }
 }

@@ -3,7 +3,7 @@ package com.codex.composer.internal.block;
 import com.codex.composer.api.v1.block.AbstractPlushieBlock;
 
 import com.codex.composer.api.v1.block.entity.AbstractPlushieBlockEntity;
-import com.codex.composer.internal.block.entity.LilBroPlushBlockEntity;
+import com.codex.composer.internal.block.entity.PlushBlockEntity;
 import com.codex.composer.internal.registry.ModBlockEntities;
 import com.codex.composer.internal.registry.ModSounds;
 
@@ -17,7 +17,7 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import org.jetbrains.annotations.Nullable;
 
-//? if >=1.20.4 {
+//? if >=1.20.4 <= 26.2 {
 import com.mojang.serialization.MapCodec;
 import net.minecraft.block.BlockWithEntity;
 //? }
@@ -27,11 +27,13 @@ public class PlushBlock extends AbstractPlushieBlock {
         super(settings);
     }
 
-    //? if >=1.20.4 {
+    //? if >=1.20.4 <=26.2 {
     @Override
     protected MapCodec<? extends BlockWithEntity> getCodec() {
         return BlockWithEntity.createCodec(PlushBlock::new);
     }
+    //? } else {
+
     //? }
 
     @Override
@@ -47,6 +49,6 @@ public class PlushBlock extends AbstractPlushieBlock {
 
     @Override
     public @Nullable BlockEntity createBlockEntity(BlockPos pos, BlockState state) {
-        return new LilBroPlushBlockEntity(pos, state);
+        return new PlushBlockEntity(pos, state);
     }
 }

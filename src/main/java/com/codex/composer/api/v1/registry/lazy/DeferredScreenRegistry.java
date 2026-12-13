@@ -7,6 +7,9 @@ import net.minecraft.resource.featuretoggle.FeatureFlags;
 import net.minecraft.screen.ScreenHandler;
 import net.minecraft.screen.ScreenHandlerType;
 
+//? if >=26.4
+//import net.minecraft.client.registry.ClientRegistries;
+
 public class DeferredScreenRegistry extends EmptyDeferredRegistry {
     public DeferredScreenRegistry(String modId) {
         super(modId);
@@ -17,6 +20,10 @@ public class DeferredScreenRegistry extends EmptyDeferredRegistry {
     }
 
     public <T extends ScreenHandler> void registerClient(ScreenHandlerType<T> type, HandledScreens.Provider<T, ?> screenProvider) {
+        //? if <=26.3
         HandledScreens.register(type, screenProvider);
+
+        //? if >=26.4
+        //Registry.register(ClientRegistries.MENU_SCREEN, HandledScreens.getKey(type), screenProvider);
     }
 }

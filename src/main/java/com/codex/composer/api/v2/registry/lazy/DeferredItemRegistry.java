@@ -35,7 +35,6 @@ import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 //? if >=1.20.6
 import net.minecraft.registry.RegistryKeys;
 
-@ApiStatus.Experimental
 public class DeferredItemRegistry extends EmptyDeferredRegistry implements AbstractItemRegisterable {
     private static final Logger LOGGER = LoggerFactory.getLogger("composer");
 

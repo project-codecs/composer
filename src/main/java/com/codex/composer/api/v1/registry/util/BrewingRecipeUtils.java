@@ -1,5 +1,6 @@
 package com.codex.composer.api.v1.registry.util;
 
+//? if <=26.2 {
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
 import net.minecraft.potion.Potion;
@@ -98,3 +99,4 @@ public class BrewingRecipeUtils {
         register(splash, Items.DRAGON_BREATH, lingering);
     }
 }
+//?}

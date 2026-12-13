@@ -28,6 +28,7 @@ public abstract class ClientPlayerEntityMixin extends PlayerEntity {
     }
     *///? }
 
+    //? if <=26.2 {
     @Inject(method = "dropSelectedItem", at = @At("HEAD"), cancellable = true)
     public void composer$preventDroppingSoulbound(boolean entireStack, CallbackInfoReturnable<Boolean> cir) {
         PlayerInventory inv = getInventory();
@@ -38,4 +39,5 @@ public abstract class ClientPlayerEntityMixin extends PlayerEntity {
 
         if (shouldNotDrop(stack)) cir.cancel();
     }
+    //?}
 }

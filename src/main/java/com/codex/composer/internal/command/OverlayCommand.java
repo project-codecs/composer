@@ -3,10 +3,6 @@ package com.codex.composer.internal.command;
 import com.codex.ambarella.api.v1.util.misc.PredicateVoid;
 import com.codex.composer.internal.networking.ModNetworking;
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.BoolArgumentType;
-import com.mojang.brigadier.arguments.DoubleArgumentType;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -14,7 +10,6 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.command.CommandRegistryAccess;
 import net.minecraft.command.argument.EntityArgumentType;
 import net.minecraft.command.argument.IdentifierArgumentType;
-import net.minecraft.server.command.CommandManager;
 import net.minecraft.server.command.ServerCommandSource;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.Text;
@@ -29,14 +24,32 @@ import com.codex.composer.api.v1.util.command.OverlayAnchorArgumentType;
 import static net.minecraft.server.command.CommandManager.*;
 import static com.codex.composer.api.v1.overlay.Overlays.*;
 
+//? if <=26.3 {
+import net.minecraft.server.command.CommandManager;
+import com.mojang.brigadier.arguments.BoolArgumentType;
+import com.mojang.brigadier.arguments.DoubleArgumentType;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.arguments.StringArgumentType;
+//? }
+
+//? if >=26.4 {
+/*import net.minecraft.command.permission.DefaultPermissionChecks;
+import net.minecraft.command.argument.BooleanArgument;
+import net.minecraft.command.argument.DoubleArgumentType;
+import net.minecraft.command.argument.IntegerArgument;
+import net.minecraft.command.argument.StringArgument;
+*///? }
+
 public class OverlayCommand extends ComposerCommand {
+    //~ if >=26.4 'BoolArgumentType.bool' -> 'BooleanArgument.of' {
     @Override
-    public void register(CommandDispatcher<ServerCommandSource> dispatcher, CommandRegistryAccess registryAccess, CommandManager.RegistrationEnvironment environment) {
+    public void register(CommandDispatcher<ServerCommandSource> dispatcher, CommandRegistryAccess registryAccess, RegistrationEnvironment environment) {
         dispatcher.register(
                 //? if <=1.21.10 {
                 literal("overlay").requires(source -> source.hasPermissionLevel(2))
                 //? } else {
-                /*literal("overlay").requires(CommandManager.requirePermissionLevel(CommandManager.ADMINS_CHECK))
+                /*//~ if >=26.4 'CommandManager.ADMINS_CHECK' -> 'DefaultPermissionChecks.ADMINS'
+                literal("overlay").requires(requirePermissionLevel(CommandManager.ADMINS_CHECK))
                 *///? }
                         .then(constructClear())
                         .then(constructText())
@@ -45,7 +58,6 @@ public class OverlayCommand extends ComposerCommand {
 
         dispatcher.register(
                 literal("clear_overlays")
-                        .requires(PredicateVoid::always)
                         .then(
                                 argument("visible", BoolArgumentType.bool()).then(
                                         argument("queue", BoolArgumentType.bool()).executes(ctx -> {
@@ -66,6 +78,9 @@ public class OverlayCommand extends ComposerCommand {
         return argument("who", EntityArgumentType.players());
     }
 
+    //~ if >=26.4 'StringArgumentType.string' -> 'StringArgument.quoted' {
+    //~ if >=26.4 'IntegerArgumentType.integer' -> 'IntegerArgument.any' {
+    //~ if >=26.4 'DoubleArgumentType.doubleArg' -> 'DoubleArgumentType.any' {
     private ArgumentBuilder<ServerCommandSource, ?> constructClear() {
         return literal("clear").then(
                 who().then(
@@ -84,7 +99,7 @@ public class OverlayCommand extends ComposerCommand {
                                         .then(argument("text", StringArgumentType.string())
                                                 .then(argument("color", ColorArgumentType.rgb())
                                                         .then(argument("scale", DoubleArgumentType.doubleArg())
-                                                                .then(argument("shadow", BoolArgumentType.bool())
+                                                                .then(argument("shadow", StringArgumentType.string())
                                                                         .then(argument("duration", IntegerArgumentType.integer())
                                                                                 .executes(this::textScaleDuration)
                                                                         )
@@ -149,6 +164,10 @@ public class OverlayCommand extends ComposerCommand {
                         )
                 );
     }
+    //~}
+    //~}
+    //~}
+    //~}
 
     private int clear(CommandContext<ServerCommandSource> ctx) {
         try {
@@ -278,6 +297,9 @@ public class OverlayCommand extends ComposerCommand {
         }
     }
 
+
+    //~ if >=26.4 'StringArgumentType.getString' -> 'StringArgument.getString' {
+    //~ if >=26.4 'BoolArgumentType.getBool' -> 'BooleanArgument.getBool' {
     private int textScaleDuration(CommandContext<ServerCommandSource> ctx) {
         try {
             var players = EntityArgumentType.getPlayers(ctx, "who");
@@ -381,6 +403,8 @@ public class OverlayCommand extends ComposerCommand {
             return error(ctx, Text.translatable("composer.command.exception.no_players_found"));
         }
     }
+    //~}
+    //~}
 
     private ServerPlayerEntity who(CommandContext<ServerCommandSource> ctx) {
         return ctx.getSource().getPlayer();

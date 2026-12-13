@@ -1,6 +1,6 @@
 plugins {
     id("dev.kikugie.stonecutter")
-    id("net.fabricmc.fabric-loom-remap") version "1.17-SNAPSHOT" apply false
+    id("net.fabricmc.fabric-loom-remap") version "1.19+" apply false
     id("me.modmuss50.mod-publish-plugin") version "1.0.+" apply false
     id("org.moddedmc.wiki.toolkit") version "0.4+" apply false
 }
@@ -23,6 +23,14 @@ stonecutter parameters {
             replace("PURPLE_WOOL", "WOOLS.purple()")
             replace("WHITE_WOOL", "WOOLS.white()")
             replace("BROWN_WOOL", "WOOLS.brown()")
+        }
+
+        string(current.parsed >= "26.3") {
+            replace("RegistryWrapper", "RegistryView")
+        }
+
+        string(current.parsed >= "26.4") {
+            replace("AbstractTexture", "TextureWithSampler")
         }
     }
 

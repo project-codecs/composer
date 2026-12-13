@@ -32,6 +32,8 @@ import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 //? if >=1.20.6
 import net.minecraft.registry.RegistryKeys;
 
+@ApiStatus.Obsolete
+@Deprecated(since = "5.5", forRemoval = true)
 public class DeferredItemRegistry extends EmptyDeferredRegistry implements AbstractItemRegisterable {
     private final RegistryKey<ItemGroup> itemGroupKey;
     private final List<Item> registeredItems = new ArrayList<>();

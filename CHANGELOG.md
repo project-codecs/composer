@@ -5,6 +5,20 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [5.5] - 2026-12-13
+
+### Added
+- Registration utilities to BindManager by @zn0n_
+- Stable compatibility for 26.1, 26.2, 26.3 by @zn0n_
+- Unstable compatibility for 26.4 by @zn0n_
+- Deferred argument type registry for 26.4 by @zn0n_
+
+### Changed
+- Deprecate v1/DeferredItemRegistry in favor of v2 by @zn0n_
+
+### Removed
+- BrewingRecipeUtils above 26.2 by @zn0n_
+
 ## [5.4] - 2026-11-21
 
 ### Added

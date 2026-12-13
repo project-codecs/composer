@@ -7,7 +7,6 @@
   "composer.credits.success_both": "Displaying credits & the end poem unto %s players.",
   "composer.credits.success_credits": "Displaying credits unto %s players.",
   "composer.credits.success_poem": "Displaying the end poem unto %s players.",
-  "composer.lilbro_squish": "The Plush Effigy Hath Been Prodded",
   "composer.overlay.cleared_all": "All credits and queued overlays hath been most successfully cleared.",
   "composer.overlay.cleared_all_for": "All credits and queued overlays for %s hath been most successfully cleared.",
   "composer.overlay.cleared_all_queued": "All queued overlays hath been most successfully cleared.",
@@ -27,6 +26,7 @@
   "composer.registry.prefix": "Composer's Utilities",
   "composer.tooltips.soulbound": "This item is bound to thy soul",
   "composer.tooltips.soulbound.droppable.not": "This item may not be dropped whilst bound to thy soul",
+  "composer.zn0n_squish": "The Plush Effigy Hath Been Prodded",
   "item.composer.plush": "LilBro's Plush Effigy",
   "itemGroup.composer": "The Composer's Merry Trifling Additions",
   "stat.composer.boop_plush": "LilBro Effigies Prodded"

@@ -32,7 +32,7 @@ public class DeferredHudLayerRegistry extends EmptyDeferredRegistry {
         layers.registerTo(wrapper::addLayer, IdentifiedLayer::of);
     }
 }
-//? } else if >=1.21.6 {
+//? } elif >=1.21.6 {
 /*import com.codex.composer.api.v1.util.data.IdentifierMap;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;

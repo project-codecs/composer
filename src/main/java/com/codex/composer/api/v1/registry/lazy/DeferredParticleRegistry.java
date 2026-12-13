@@ -13,7 +13,7 @@ import com.mojang.serialization.MapCodec;
 /*import com.mojang.serialization.Codec;
 *///?}
 
-//? legacy {
+//? if legacy {
 import net.fabricmc.fabric.api.client.particle.v1.ParticleFactoryRegistry;
 //? } else
 //import net.fabricmc.fabric.api.client.particle.v1.ParticleProviderRegistry;

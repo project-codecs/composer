@@ -25,7 +25,7 @@ public class SoulboundComponent {
         if (stack == null || stack.isEmpty()) return false;
 
         //? if >=1.20.6 {
-        return stack.contains(ModDataComponentTypes.SOULBOUND_CAN_DROP) ? Objects.requireNonNull(stack.get(ModDataComponentTypes.SOULBOUND_CAN_DROP)) : true;
+        return !stack.contains(ModDataComponentTypes.SOULBOUND_CAN_DROP) || Objects.requireNonNull(stack.get(ModDataComponentTypes.SOULBOUND_CAN_DROP));
         //?} else {
         /*ItemMethodAccessor settings = ItemMethodAccessor.get(stack);
         return settings != null ? settings.composer$soulboundCanDrop() : true;

@@ -1,8 +1,9 @@
 package com.codex.composer.internal.data.data;
 
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricRecipeProvider;
-
+import net.minecraft.advancement.Advancement;
 import net.minecraft.recipe.Ingredient;
+import net.minecraft.recipe.Recipe;
 import net.minecraft.recipe.book.RecipeCategory;
 
 import static net.minecraft.advancement.criterion.InventoryChangedCriterion.Conditions.items;
@@ -25,6 +26,7 @@ import net.minecraft.registry.RegistryWrapper;
 import java.util.concurrent.CompletableFuture;
 *///? } else {
 import net.minecraft.data.recipe.CookingRecipeJsonBuilder;
+import net.minecraft.registry.Registerable;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.data.recipe.RecipeExporter;
 import net.minecraft.data.recipe.ShapedRecipeJsonBuilder;
@@ -60,16 +62,20 @@ public class ModRecipeProvider extends FabricRecipeProvider {
     @Override
     //? if <=1.20.1 {
     /*public void generate(Consumer<RecipeJsonProvider> exporter) {
-    *///? } else if <1.21.3 {
+    *///? } elif <1.21.3 {
     /*public void generate(RecipeExporter exporter) {
-    *///? } else {
-    protected RecipeGenerator getRecipeGenerator(RegistryWrapper.WrapperLookup registryLookup, RecipeExporter exporter) {
-    //?}
-        //? minecraft: >=1.21.3 {
-        return new RecipeGenerator(registryLookup, exporter) {
+    *///? } elif <26.3 {
+    protected RecipeGenerator getRecipeGenerator(RegistryWrapper.WrapperLookup registries, RecipeExporter exporter) {
+    //?} else {
+    /*protected RecipeGenerator createRecipeProvider(RegistryWrapper.WrapperLookup registries, Registerable<Recipe<?>> recipes, Registerable<Advancement> advancements) {
+    *///? }
+        //? if >=1.21.3 {
+        //~ if >=26.3 'registries' -> 'recipes'
+        //~ if >=26.3 'exporter' -> 'advancements'
+        return new RecipeGenerator(registries, exporter) {
             @Override
             public void generate() {
-                ShapedRecipeJsonBuilder.create(registryLookup.getOrThrow(RegistryKeys.ITEM), RecipeCategory.DECORATIONS, PLUSHIE)
+                ShapedRecipeJsonBuilder.create(registries.getOrThrow(RegistryKeys.ITEM), RecipeCategory.DECORATIONS, PLUSHIE)
                         //? } else {
                         /*ShapedRecipeJsonBuilder.create(RecipeCategory.DECORATIONS, PLUSHIE)
                          *///? }

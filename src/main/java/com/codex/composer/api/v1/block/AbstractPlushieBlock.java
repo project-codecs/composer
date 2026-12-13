@@ -88,9 +88,10 @@ public abstract class AbstractPlushieBlock extends BlockWithEntity implements Wa
     }
 
     @Override
-    protected void spawnBreakParticles(World world, PlayerEntity player, BlockPos pos, BlockState state) {
+    //~ if >=26.3 'protected' -> 'public'
+    protected void spawnBreakParticles(World world, /*? if <=26.2 {*/PlayerEntity player, /*?}*/BlockPos pos, BlockState state) {
         if (world.getBlockEntity(pos) instanceof AbstractPlushieBlockEntity plushie) plushie.squish(4);
-        super.spawnBreakParticles(world, player, pos, state);
+        super.spawnBreakParticles(world, /*? if <=26.2 {*/player, /*?}*/pos, state);
     }
 
     @Override
@@ -148,6 +149,6 @@ public abstract class AbstractPlushieBlock extends BlockWithEntity implements Wa
 
     @Override
     public FluidState getFluidState(BlockState state) {
-        return state.get(WATERLOGGED) ? Fluids.WATER.getStill(false) : super.getFluidState(state);
+        return state.get(WATERLOGGED) ? Fluids.WATER.getStill(/*? if <=26.3 {*/false/*?}*/) : super.getFluidState(state);
     }
 }

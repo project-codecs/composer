@@ -7,7 +7,6 @@
   "composer.credits.success_both": "Showing creditz & end poem to %s playerz!! :3",
   "composer.credits.success_credits": "Showing creditz to %s playerz!",
   "composer.credits.success_poem": "Showing end poem to %s playerz!",
-  "composer.lilbro_squish": "Plushie Booped!! :3",
   "composer.overlay.cleared_all": "All creditz and queued overlays iz gone now!!",
   "composer.overlay.cleared_all_for": "All creditz and queued overlays for %s iz gone now.",
   "composer.overlay.cleared_all_queued": "All queued overlays iz gone!!",
@@ -27,6 +26,7 @@
   "composer.registry.prefix": "Composer Utilitiez (very useful, much wow)",
   "composer.tooltips.soulbound": "Dis item iz soulbound (iz yours 4evr)",
   "composer.tooltips.soulbound.droppable.not": "U CANNOT drop dis item when it iz soulbound",
+  "composer.zn0n_squish": "Plushie Booped!! :3",
   "item.composer.plush": "LilBro Plushie (SO SQUISHY)",
   "itemGroup.composer": "Composer's Silly Lil Addishuns (iz funni)",
   "stat.composer.boop_plush": "LilBro Plushiez Booped (hehehe)"

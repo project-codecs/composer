@@ -36,9 +36,10 @@ import net.minecraft.resource.featuretoggle.FeatureSet;
 //? }
 
 public final class ComposedBlockFamily {
-    public static final Set<Variant> DO_NOT_REGISTER_ITEM = Set.of(Variant.WALL_SIGN/*? if >=26.2 {*//*, Variant.WALL_HANGING_SIGN, Variant.WALL_HANGING_SIGN*//*?}*/);
+    public static final Set<Variant> DO_NOT_REGISTER_ITEM = Set.of(Variant.WALL_SIGN/*? if >=26.2 {*//*, Variant.WALL_HANGING_SIGN, Variant.CUSTOM_WALL_HANGING_SIGN*//*?}*/);
 
     public static class BaseType {
+        //~ if >=26.4 'BlockSetType.OAK' -> 'BlockSetType.field_1_12534'
         public static final BaseType WOOD = new BaseType(() -> Blocks.OAK_PLANKS, BlockSetType.OAK, WoodType.OAK, BlockTags.AXE_MINEABLE, 30);
         public static final BaseType NETHER_WOOD = new BaseType(() -> Blocks.CRIMSON_PLANKS, BlockSetType.CRIMSON, WoodType.CRIMSON, BlockTags.AXE_MINEABLE, 30);
         public static final BaseType BAMBOO = new BaseType(() -> Blocks.BAMBOO_PLANKS, BlockSetType.BAMBOO, WoodType.BAMBOO, BlockTags.AXE_MINEABLE, 30);
@@ -157,7 +158,7 @@ public final class ComposedBlockFamily {
             b.addSuffixed(Variant.CUSTOM_FENCE_GATE, b.baseSettings(), s -> new FenceGateBlock(wood, s));
         }, (f, b) -> f.customFenceGate(b.block(Variant.CUSTOM_FENCE_GATE)));
         
-        //? if >=26.1.2 {
+        //? if >=26.1 {
         /*spec(Variant.BRICKS, b -> b.addSuffixed(Variant.BRICKS, b.baseSettings(), Block::new), (f, b) -> f.bricks(b.block(Variant.BRICKS)));
         spec(Variant.COBBLED, b -> b.addPrefixed(Variant.COBBLED, b.baseSettings(), Block::new), (f, b) -> f.cobbled(b.block(Variant.COBBLED)));
         spec(Variant.TILES, b -> b.addSuffixed(Variant.TILES, b.baseSettings(), Block::new), (f, b) -> f.tiles(b.block(Variant.TILES)));
@@ -192,7 +193,7 @@ public final class ComposedBlockFamily {
         tags(Variant.CUSTOM_FENCE_GATE, BlockTags.FENCE_GATES, null, null);
         tagsWithWall(Variant.SIGN, Variant.WALL_SIGN, BlockTags.STANDING_SIGNS, BlockTags.WALL_SIGNS);
 
-        //? if >=26.1.2
+        //? if >=26.1
         //tags(Variant.BRICKS, null, null, BlockTags.STONE_BRICKS);
 
         //? if >=26.2 {
@@ -314,7 +315,7 @@ public final class ComposedBlockFamily {
     /** @deprecated use {@link #bindItemFamily(ComposedItemFamily)} / {@link #getItems()} */
     @Deprecated(since = "5.3", forRemoval = true)
     @ApiStatus.Internal
-    public Function<BlockFamily.Variant, BlockItem> bindItemMap(Function<BlockFamily.Variant, BlockItem> map) {
+    public Function<Variant, BlockItem> bindItemMap(Function<Variant, BlockItem> map) {
         locked();
         return this.itemMap = map;
     }
@@ -322,7 +323,7 @@ public final class ComposedBlockFamily {
     /** @deprecated use {@link #itemFamily()} */
     @Deprecated(since = "5.3", forRemoval = true)
     @ApiStatus.Internal
-    public @Nullable Function<BlockFamily.Variant, BlockItem> itemMap() {
+    public @Nullable Function<Variant, BlockItem> itemMap() {
         return itemMap;
     }
 
@@ -406,7 +407,7 @@ public final class ComposedBlockFamily {
     public ComposedBlockFamily customFence() { return with(Variant.CUSTOM_FENCE); }
     public ComposedBlockFamily customFenceGate() { return with(Variant.CUSTOM_FENCE_GATE); }
     
-    //? if >=26.1.2 {
+    //? if >=26.1 {
     /*public ComposedBlockFamily bricks() { return with(Variant.BRICKS); }
     public ComposedBlockFamily cobbled() { return with(Variant.COBBLED); }
     public ComposedBlockFamily tiles() { return with(Variant.TILES); }
@@ -508,9 +509,9 @@ public final class ComposedBlockFamily {
         }
 
         if (!generateModels) family.noGenerateModels();
-        //~ if >=26.1.2 'noGenerateRecipes' -> 'noGenerateCraftingRecipes'
+        //~ if >=26.1 'noGenerateRecipes' -> 'noGenerateCraftingRecipes'
         if (!generateRecipes) family.noGenerateRecipes();
-        //? if >=26.1.2 {
+        //? if >=26.1 {
         /*if (generateStonecutterRecipes) family.generateStonecuttingRecipes();
         //? if >=26.2
         //if (!generateCrackingRecipes) family.noGenerateCrackingRecipes();
@@ -594,6 +595,7 @@ public final class ComposedBlockFamily {
     }
 
     private AbstractBlock.Settings destroyOnPush(AbstractBlock.Settings settings) {
+        //~ if >=26.3 'DESTROY' -> 'POPPED'
         return settings.pistonBehavior(PistonBehavior.DESTROY);
     }
 }
