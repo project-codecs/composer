@@ -311,22 +311,6 @@ public final class ComposedBlockFamily {
         return Collections.unmodifiableSet(blocks.keySet());
     }
 
-
-    /** @deprecated use {@link #bindItemFamily(ComposedItemFamily)} / {@link #getItems()} */
-    @Deprecated(since = "5.3", forRemoval = true)
-    @ApiStatus.Internal
-    public Function<Variant, BlockItem> bindItemMap(Function<Variant, BlockItem> map) {
-        locked();
-        return this.itemMap = map;
-    }
-
-    /** @deprecated use {@link #itemFamily()} */
-    @Deprecated(since = "5.3", forRemoval = true)
-    @ApiStatus.Internal
-    public @Nullable Function<Variant, BlockItem> itemMap() {
-        return itemMap;
-    }
-
     public boolean isRegistered() {
         return result != null;
     }

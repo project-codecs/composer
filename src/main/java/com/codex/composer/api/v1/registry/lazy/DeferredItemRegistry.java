@@ -130,18 +130,6 @@ public class DeferredItemRegistry extends EmptyDeferredRegistry implements Abstr
         return family.bindItemFamily(ComposedItemFamily.of(family).bind(base, map));
     }
 
-    /** @deprecated use {@link #registerFamily(ComposedBlockFamily, boolean)}, which returns a {@link ComposedItemFamily}. */
-    @Deprecated(since = "5.3", forRemoval = true)
-    public Function<BlockFamily.Variant, BlockItem> register(ComposedBlockFamily family, boolean addToGroup) {
-        return family.bindItemMap(registerFamily(family, addToGroup).asFunction());
-    }
-
-    /** @deprecated use {@link #registerFamily(ComposedBlockFamily)}. */
-    @Deprecated(since = "5.3", forRemoval = true)
-    public Function<BlockFamily.Variant, BlockItem> register(ComposedBlockFamily family) {
-        return register(family, true);
-    }
-
     //? if >=1.21.3
     @SuppressWarnings("unchecked")
     private <I extends Item, S extends Item.Settings> I register(String name, @NotNull Function<? super S, I> provider, @NotNull S settings, boolean addToGroup) {
