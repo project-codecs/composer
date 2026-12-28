@@ -4,7 +4,6 @@ import com.codex.composer.api.v1.registry.util.ComposedBlockFamily;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.Block;
 import net.minecraft.registry.Registries;
-import net.minecraft.registry.Registry;
 
 import java.util.function.UnaryOperator;
 
@@ -13,17 +12,13 @@ import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 //? }
 
-public class DeferredBlockRegistry extends EmptyDeferredRegistry {
+public class DeferredBlockRegistry extends BaseDeferredRegistry<Block> {
     public DeferredBlockRegistry(String modId) {
-        super(modId);
-    }
-
-    public <T extends Block> T register(String name, T block) {
-        return Registry.register(Registries.BLOCK, id(name), block);
+        super(Registries.BLOCK, modId);
     }
 
     public <T extends Block> T register(String name, BlockProvider<T> newBlock, AbstractBlock.Settings settings) {
-        //? minecraft: >=1.21.3 {
+        //? if >=1.21.3 {
         return register(name, newBlock.provide(settings.registryKey(RegistryKey.of(RegistryKeys.BLOCK, id(name)))));
         //? } else {
         /*return register(name, newBlock.provide(settings));

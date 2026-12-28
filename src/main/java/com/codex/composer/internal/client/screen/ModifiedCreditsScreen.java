@@ -29,7 +29,7 @@ public class ModifiedCreditsScreen extends CreditsScreen {
     //? } else {
     /*public boolean keyPressed(KeyInput input) {
     *///? }
-        if (/*? if <=1.21.6 { */keyCode/*?} else {*//*input.getKeycode()*//*?}*/ == MinecraftClient.getInstance().options.inventoryKey.boundKey.getCode()) {
+        if (/*? if <=1.21.6 { */keyCode/*?} elif <=26.2 {*//*input.getKeycode()*//*?} else {*//*input.getKey()*//*?}*/ == MinecraftClient.getInstance().options.inventoryKey.boundKey.getCode()) {
             holdingCloseKey = true;
         }
         return super.keyPressed(/*? if <=1.21.6 { */keyCode, scanCode, modifiers/*?} else {*//*input*//*?}*/);
@@ -41,15 +41,18 @@ public class ModifiedCreditsScreen extends CreditsScreen {
     //? } else {
     /*public boolean keyReleased(KeyInput input) {
     *///? }
-        if (/*? if <=1.21.6 { */keyCode/*?} else {*//*input.getKeycode()*//*?}*/ == MinecraftClient.getInstance().options.inventoryKey.boundKey.getCode()) {
+        if (/*? if <=1.21.6 { */keyCode/*?} elif <=26.2 {*//*input.getKeycode()*//*?} else {*//*input.getKey()*//*?}*/ == MinecraftClient.getInstance().options.inventoryKey.boundKey.getCode()) {
             holdingCloseKey = false;
         }
         return super.keyReleased(/*? if <=1.21.6 { */keyCode, scanCode, modifiers/*?} else {*//*input*//*?}*/);
     }
 
     @Override
-    public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-        super.render(context, mouseX, mouseY, delta);
+    public void render(DrawContext context/*? if <=26.3 {*/, int mouseX, int mouseY, float delta/*?}*/) {
+        super.render(context/*? if <=26.3 {*/, mouseX, mouseY, delta/*?}*/);
+
+        //? if >=26.4
+        //float delta = context.getRenderTickCounter().getTickProgress(true);
 
         float dt = delta / 20.0F;
 

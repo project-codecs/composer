@@ -131,7 +131,7 @@ public class ComposedItemFamily {
     public @Nullable BlockItem customFenceGate() { return get(Variant.CUSTOM_FENCE_GATE); }
     public @NotNull BlockItem getCustomFenceGate() { return require(Variant.CUSTOM_FENCE_GATE); }
 
-    //? if >=26.1.2 {
+    //? if >=26.1 {
     /*public @Nullable BlockItem bricks() { return get(Variant.BRICKS); }
     public @NotNull BlockItem getBricks() { return require(Variant.BRICKS); }
     public @Nullable BlockItem cobbled() { return get(Variant.COBBLED); }

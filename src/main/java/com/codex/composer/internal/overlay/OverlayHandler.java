@@ -32,8 +32,9 @@ public class OverlayHandler {
     }
 
     @ApiStatus.Internal
-    public static void render(DrawContext context, /*? if <=1.20.6 {*//*float*//*? } else {*/RenderTickCounter/*? }*/ f) {
+    public static void render(DrawContext context/*? if <=1.20.6 {*//*, float f*//*? } elif <=26.3 {*/, RenderTickCounter f/*? }*/) {
         OverlayManager man = OverlayManager.getInstance();
+        //~ if >=26.4 'context, f' -> 'context, context.getRenderTickCounter()'
         man.getVisible().forEach(overlay -> overlay.render(context, f));
     }
 

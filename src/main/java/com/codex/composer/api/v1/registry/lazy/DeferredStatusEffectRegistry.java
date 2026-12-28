@@ -64,7 +64,7 @@ public class DeferredStatusEffectRegistry extends EmptyDeferredRegistry {
         public StatusEffectBuilder withAttribute(String name, /*? if <=1.20.4 { *//*EntityAttribute*//*? } else {*/RegistryEntry<EntityAttribute>/*?}*/ attribute, double amount, EntityAttributeModifier.Operation operation) {
             //? if <=1.20.4 {
             /*delegate.addAttributeModifier(attribute, UUID.nameUUIDFromBytes(registry.id(name).toString().getBytes()).toString(), amount, operation);
-             *///?} else if <=1.20.6 {
+             *///?} elif <=1.20.6 {
             /*delegate.addAttributeModifier(attribute, registry.modId + ".effect." + name, amount, operation);
              *///?} else {
             delegate.addAttributeModifier(attribute, registry.id("effect." + name), amount, operation);

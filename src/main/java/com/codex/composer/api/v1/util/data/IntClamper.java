@@ -6,6 +6,7 @@ import java.util.Random;
 
 public record IntClamper<V>(Integer min, Integer max) {
     public ValidatedInt<V> get(Integer value) {
+        //~ if >=26.4 'MathHelper.clamp' -> 'Math.clamp'
         return new ValidatedInt<>(MathHelper.clamp(value, min, max));
     }
 

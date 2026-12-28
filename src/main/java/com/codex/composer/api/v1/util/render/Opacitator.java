@@ -16,6 +16,7 @@ public class Opacitator {
             RenderSystem.setShaderColor(1f, 1f, 1f, opacity);
         }
 
+        //~ if >=26.4 'MathHelper.clamp' -> 'Math.clamp'
         call.accept(opacity, Math.round(MathHelper.clamp(opacity * 255, 0, 255)));
 
         if (apply) {

@@ -45,7 +45,7 @@ public final class FamilyTranslationBuilder {
                 case POLISHED -> builder.polished("Polished " + baseNamePl);
                 case TRAPDOOR -> builder.trapdoor(baseNameS + " Trapdoor");
                 case WALL -> builder.wall(baseNameS + " Wall");
-                //? if >=26.1.2 {
+                //? if >=26.1 {
                 /*case BRICKS -> builder.bricks(baseNameS + " Bricks");
                 case COBBLED -> builder.cobbled("Cobbled " + baseNamePl);
                 case TILES -> builder.tiles(baseNameS + " Tiles");
@@ -98,7 +98,7 @@ public final class FamilyTranslationBuilder {
     public FamilyTranslationBuilder suffix(String suffix) { this.suffix = suffix; return this; }
     public FamilyTranslationBuilder suffix() { return suffix(null); }
 
-    //? if >=26.1.2 {
+    //? if >=26.1 {
     /*public FamilyTranslationBuilder bricks(String trans) { return with(Variant.BRICKS, trans); }
     public FamilyTranslationBuilder cobbled(String trans) { return with(Variant.COBBLED, trans); }
     public FamilyTranslationBuilder tiles(String trans) { return with(Variant.TILES, trans); }

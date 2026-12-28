@@ -1,5 +1,6 @@
 package com.codex.composer.api.v1.datagen.lang;
 
+import net.fabricmc.fabric.api.datagen.v1.provider.FabricLanguageProvider;
 import net.minecraft.data.DataOutput;
 import net.minecraft.data.DataProvider;
 import net.minecraft.data.DataWriter;
@@ -12,6 +13,9 @@ import java.util.concurrent.CompletableFuture;
 import java.util.function.Supplier;
 
 import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
+
+//? if >=26.3
+//import org.jspecify.annotations.NonNull;
 
 public abstract class ComposerMultiLanguageProvider implements DataProvider {
     private final FabricDataOutput dataOutput;
@@ -34,15 +38,31 @@ public abstract class ComposerMultiLanguageProvider implements DataProvider {
             String langCode = entry.getKey();
             Map<String, String> translations = new HashMap<>();
             for (SemiLanguageProvider provider : entry.getValue()) {
-                provider.setBuilder((key, value) -> {
-                    Objects.requireNonNull(key);
-                    Objects.requireNonNull(value);
-
-                    if (translations.containsKey(key)) {
-                        throw new RuntimeException("Existing translation key found - " + key + " - Duplicate will be ignored.");
+                provider.setBuilder(new FabricLanguageProvider.TranslationBuilder() {
+                    //? if >=26.3 {
+                    /*@Override
+                    public boolean has(@NonNull String key) {
+                        return translations.containsKey(key);
                     }
 
-                    translations.put(key, value);
+                    @Override
+                    public @Nullable String overwrite(@NonNull String key, @NonNull String value) {
+                        Objects.requireNonNull(key);
+                        Objects.requireNonNull(value);
+
+                        if (translations.containsKey(key)) throw new RuntimeException("Existing translation key found - " + key + " - Duplicate will be ignored.");
+                        return translations.put(key, value);
+                    }
+                    *///? } else {
+                    @Override
+                    public void add(String key, String value) {
+                        Objects.requireNonNull(key);
+                        Objects.requireNonNull(value);
+
+                        if (translations.containsKey(key)) throw new RuntimeException("Existing translation key found - " + key + " - Duplicate will be ignored.");
+                        translations.put(key, value);
+                    }
+                    //? }
                 });
                 provider.generate(registryLookup);
             }

@@ -8,7 +8,7 @@ import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 
-//? minecraft: >=1.20.6
+//? if >=1.20.6
 import net.minecraft.registry.entry.RegistryEntry;
 
 public class DeferredPotionRegistry extends EmptyDeferredRegistry {

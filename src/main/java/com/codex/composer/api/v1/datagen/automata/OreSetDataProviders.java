@@ -7,10 +7,13 @@ import com.codex.composer.api.v1.datagen.ores.OreSet.Variant;
 import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricBlockLootTableProvider;
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricRecipeProvider;
+import net.minecraft.advancement.Advancement;
 import net.minecraft.block.Block;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemConvertible;
+import net.minecraft.recipe.Recipe;
 import net.minecraft.recipe.book.RecipeCategory;
+import net.minecraft.registry.Registerable;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.registry.tag.BlockTags;
@@ -23,7 +26,7 @@ import java.util.function.BiConsumer;
 //? if >=1.21
 import net.fabricmc.fabric.api.tag.convention.v2.ConventionalBlockTags;
 
-//? if >=26.1.2
+//? if >=26.1
 //import net.minecraft.recipe.book.CookingRecipeCategory;
 
 //? if >=1.21.3 {
@@ -86,8 +89,8 @@ public class OreSetDataProviders {
 
             List<ItemConvertible> inputs = set.smeltingInputs();
             if (!inputs.isEmpty()) {
-                generator./*~ if >=26.1.2 'offerSmelting' -> 'offerSmeltingRecipe' {*/offerSmelting/*~}*/(/*? if <=1.21 {*//*generator, *//*?}*/inputs, RecipeCategory.MISC, /*? if >=26.1.2 {*//*CookingRecipeCategory.MISC, *//*?}*/ingot, set.smeltingExperience(), set.smeltingTime(), ingotPath);
-                generator./*~ if >=26.1.2 'offerBlasting' -> 'offerBlastingRecipe' {*/offerBlasting/*~}*/(/*? if <=1.21 {*//*generator, *//*?}*/inputs, RecipeCategory.MISC, /*? if >=26.1.2 {*//*CookingRecipeCategory.MISC, *//*?}*/ingot, set.smeltingExperience(), set.blastingTime(), ingotPath);
+                generator./*~ if >=26.1 'offerSmelting' -> 'offerSmeltingRecipe' {*/offerSmelting/*~}*/(/*? if <=1.21 {*//*generator, *//*?}*/inputs, RecipeCategory.MISC, /*? if >=26.1 {*//*CookingRecipeCategory.MISC, *//*?}*/ingot, set.smeltingExperience(), set.smeltingTime(), ingotPath);
+                generator./*~ if >=26.1 'offerBlasting' -> 'offerBlastingRecipe' {*/offerBlasting/*~}*/(/*? if <=1.21 {*//*generator, *//*?}*/inputs, RecipeCategory.MISC, /*? if >=26.1 {*//*CookingRecipeCategory.MISC, *//*?}*/ingot, set.smeltingExperience(), set.blastingTime(), ingotPath);
             }
 
             if (storage != null) generator.offerReversibleCompactingRecipesWithReverseRecipeGroup(/*? if <=1.21 {*//*generator, *//*?}*/RecipeCategory.MISC, ingot, RecipeCategory.BUILDING_BLOCKS, storage, ingotPath + "_from_" + path(storage), ingotPath);
@@ -108,7 +111,18 @@ public class OreSetDataProviders {
             this.modId = output.getModId();
         }
 
-        //? if >=1.21.3 {
+        //? if >=26.3 {
+        /*@Override
+        protected RecipeGenerator createRecipeProvider(RegistryWrapper.WrapperLookup registries, Registerable<Recipe<?>> recipes, Registerable<Advancement> advancements) {
+            return new RecipeGenerator(recipes, advancements) {
+                @Override
+                public void generate() {
+                    for (OreSet set : OreSet.allOf(modId)) recipes(this, set);
+                }
+            };
+        }
+
+        *///? } elif >=1.21.3 <=26.2 {
         @Override
         protected RecipeGenerator getRecipeGenerator(RegistryWrapper.WrapperLookup registries, RecipeExporter exporter) {
             return new RecipeGenerator(registries, exporter) {
@@ -118,7 +132,7 @@ public class OreSetDataProviders {
                 }
             };
         }
-        //?} else if >1.20.1 {
+        //?} elif >1.20.1 {
         /*@Override
         public void generate(RecipeExporter exporter) {
             for (OreSet set : OreSet.allOf(modId)) recipes(exporter, set);
@@ -157,6 +171,7 @@ public class OreSetDataProviders {
                     //? }
 
                     out.accept(BlockTags.SNAPS_GOAT_HORN, block);
+                    //? if <=26.2
                     out.accept(BlockTags.OVERWORLD_CARVER_REPLACEABLES, block);
                 }
                 case STORAGE_BLOCK, RAW_STORAGE_BLOCK -> {

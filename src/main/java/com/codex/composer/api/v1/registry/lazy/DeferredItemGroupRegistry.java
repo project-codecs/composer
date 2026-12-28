@@ -9,7 +9,7 @@ import net.minecraft.text.Text;
 
 import java.util.function.Supplier;
 
-//? legacy {
+//? if legacy {
 import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
 //? } else
 //import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab;
@@ -19,7 +19,7 @@ public class DeferredItemGroupRegistry extends EmptyDeferredRegistry {
         super(modId);
     }
 
-    public RegistryKey<ItemGroup> registerItemGroup(String name, Supplier<ItemStack> iconSupplier) {
+    public RegistryKey<ItemGroup> register(String name, Supplier<ItemStack> iconSupplier) {
         RegistryKey<ItemGroup> key = RegistryKey.of(Registries.ITEM_GROUP.getKey(), id(name));
 
         ItemGroup group = /*? if legacy {*/FabricItemGroup/*? } else {*//*FabricCreativeModeTab*//*? }*/.builder()

@@ -43,7 +43,10 @@ public class ComposerClient implements ClientModInitializer {
         //? } elif legacy
         //BlockRenderLayerMap.putBlock(ModBlocks.PLUSH, BlockRenderLayer.CUTOUT);
 
+        //? if <=26.3
         BlockEntityRendererFactories.register(ModBlockEntities.PLUSH, PlushBlockEntityRenderer::new);
+        //? if >=26.4
+        //ModBlockEntities.initializeClient();
 
         //? if >=1.21.4 <=1.21.5 {
         HudLayerRegistrationCallback.EVENT.register(w -> w.addLayer(IdentifiedLayer.of(Composer.identify("overlays"), OverlayHandler::render)));

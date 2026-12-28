@@ -8,9 +8,18 @@ import net.minecraft.client.world.ClientWorld;
 
 import java.util.function.BiConsumer;
 
+//~ if >=26.1 'keybinding.v1.KeyBindingHelper' -> 'keymapping.v1.KeyMappingHelper'
+import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+
 public class BindManager {
-    public static void addDuplicateAllowedKeybind(KeyBinding bind) {
+    public static KeyBinding addDuplicateAllowedKeybind(KeyBinding bind) {
         BindTracker.MC_CM_BINDS.add(bind);
+        return bind;
+    }
+
+    public static KeyBinding registerAndAddDuplicate(KeyBinding bind) {
+        //~ if >=26.1 'KeyBindingHelper.registerKeyBinding' -> 'KeyMappingHelper.registerKeyMapping'
+        return addDuplicateAllowedKeybind(KeyBindingHelper.registerKeyBinding(bind));
     }
 
     public static void whileHeld(KeyBinding bind, At when, BiConsumer<MinecraftClient, ClientWorld> method) {

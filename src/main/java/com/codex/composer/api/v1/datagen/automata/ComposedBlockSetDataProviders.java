@@ -13,31 +13,28 @@ import net.minecraft.registry.RegistryWrapper;
 import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
 
-//? if >=1.21
-import net.fabricmc.fabric.api.tag.convention.v2.ConventionalBlockTags;
-//? if >=26.1.2
-//import net.minecraft.recipe.book.CookingRecipeCategory;
-//? if >=1.21.3 {
-import net.minecraft.data./*? if <=1.21.3 {*//*server.*//*?}*/recipe.RecipeGenerator;
-import net.minecraft.data./*? if <=1.21.3 {*//*server.*//*?}*/recipe.RecipeExporter;
-//?} else {
-/*import net.minecraft.data.server.recipe.RecipeProvider;
-//~ if <=1.20.1 'RecipeExporter' -> 'RecipeJsonProvider'
-import net.minecraft.data.server.recipe.RecipeExporter;
+//? if >=26.3 {
+/*import net.minecraft.advancement.Advancement;
+import net.minecraft.recipe.Recipe;
+import net.minecraft.registry.Registerable;
+import net.minecraft.data.recipe.RecipeGenerator;
+import org.jspecify.annotations.NonNull;
+*///?} elif >=1.21.2 {
+import net.minecraft.data./*? if <1.21.4 {*//*server.*//*?}*/recipe.RecipeGenerator;
+import net.minecraft.data./*? if <1.21.4 {*//*server.*//*?}*/recipe.RecipeExporter;
+//?} elif >1.20.1 {
+/*import net.minecraft.data.server.recipe.RecipeExporter;
+ *///?} else {
+/*import net.minecraft.data.server.recipe.RecipeJsonProvider;
+import java.util.function.Consumer;
 *///?}
-//? if <=1.20.1 {
-/*import java.util.function.Consumer;
-*///?} else {
-import com.codex.composer.api.v1.datagen.util.TypedTagBuilder;
-//? }
+
 //? if >=1.21.4 {
 import net.minecraft.client.data.BlockStateModelGenerator;
 import net.minecraft.client.data.ItemModelGenerator;
-import net.minecraft.client.data.Models;
 //?} else {
 /*import net.minecraft.data.client.BlockStateModelGenerator;
 import net.minecraft.data.client.ItemModelGenerator;
-import net.minecraft.data.client.Models;
 *///?}
 
 public class ComposedBlockSetDataProviders {
@@ -70,7 +67,18 @@ public class ComposedBlockSetDataProviders {
             this.modId = output.getModId();
         }
 
-        //? if >=1.21.3 {
+        //? if >=26.3 {
+        /*@Override
+        protected @NonNull RecipeGenerator createRecipeProvider(RegistryWrapper.@NonNull WrapperLookup registries, @NonNull Registerable<Recipe<?>> recipes, @NonNull Registerable<Advancement> advancements) {
+            return new RecipeGenerator(recipes, advancements) {
+                @Override
+                public void generate() {
+                    for (ComposedBlockFamily family : ComposedBlockFamily.allOf(modId)) recipes(this, family);
+                }
+            };
+        }
+
+        *///? } elif >=1.21.3 <=26.2 {
         @Override
         protected RecipeGenerator getRecipeGenerator(RegistryWrapper.WrapperLookup registries, RecipeExporter exporter) {
             return new RecipeGenerator(registries, exporter) {
@@ -80,7 +88,7 @@ public class ComposedBlockSetDataProviders {
                 }
             };
         }
-        //?} else if >1.20.1 {
+        //?} elif >1.20.1 {
         /*@Override
         public void generate(RecipeExporter exporter) {
             for (ComposedBlockFamily family : ComposedBlockFamily.allOf(modId)) recipes(exporter, family);

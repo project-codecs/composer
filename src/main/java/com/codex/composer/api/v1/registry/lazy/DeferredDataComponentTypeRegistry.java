@@ -2,7 +2,7 @@ package com.codex.composer.api.v1.registry.lazy;
 
 //? if >=1.21 {
 import net.minecraft.component.ComponentType;
-//? } else if >=1.20.6 {
+//? } elif >=1.20.6 {
 /*import net.minecraft.component.DataComponentType;
  *///? }
 
@@ -20,15 +20,15 @@ public class DeferredDataComponentTypeRegistry extends EmptyDeferredRegistry {
         super(modId);
     }
 
-    public <T> /*? minecraft: >=1.21 {*/ComponentType/*? } else {*//*DataComponentType*//*? }*/<T> register(String name, UnaryOperator</*? minecraft: >=1.21 {*/ComponentType/*? } else {*//*DataComponentType*//*? }*/.Builder<T>> handler) {
+    public <T> /*? if >=1.21 {*/ComponentType/*? } else {*//*DataComponentType*//*? }*/<T> register(String name, UnaryOperator</*? minecraft: >=1.21 {*/ComponentType/*? } else {*//*DataComponentType*//*? }*/.Builder<T>> handler) {
         return Registry.register(
                 Registries.DATA_COMPONENT_TYPE,
                 id(name),
-                handler.apply(/*? minecraft: >=1.21 {*/ComponentType/*? } else {*//*DataComponentType*//*? }*/.builder()).build()
+                handler.apply(/*? if >=1.21 {*/ComponentType/*? } else {*//*DataComponentType*//*? }*/.builder()).build()
         );
     }
 
-    public <T> /*? minecraft: >=1.21 {*/ComponentType/*? } else {*//*DataComponentType*//*? }*/<T> register(String name, TypePrefab<T> type) {
+    public <T> /*? if >=1.21 {*/ComponentType/*? } else {*//*DataComponentType*//*? }*/<T> register(String name, TypePrefab<T> type) {
         return Registry.register(
                 Registries.DATA_COMPONENT_TYPE,
                 id(name),
@@ -44,11 +44,11 @@ public class DeferredDataComponentTypeRegistry extends EmptyDeferredRegistry {
 
         public static final TypePrefab<Boolean> BOOLEAN = new TypePrefab<>(builder -> builder
                 .codec(Codec.BOOL)
-                .packetCodec(PacketCodecs./*? minecraft: >=1.21.4 {*/BOOLEAN/*? } else {*//*BOOL*//*? }*/)
+                .packetCodec(PacketCodecs./*? if >=1.21.4 {*/BOOLEAN/*? } else {*//*BOOL*//*? }*/)
         );
 
         public static final TypePrefab<Integer> NON_NEGATIVE_INT = new TypePrefab<>(builder -> builder
-                .codec(Codecs./*? minecraft: >=1.21.3 {*/NON_NEGATIVE_INT/*? } else {*//*NONNEGATIVE_INT*//*? }*/)
+                .codec(Codecs./*? if >=1.21.3 {*/NON_NEGATIVE_INT/*? } else {*//*NONNEGATIVE_INT*//*? }*/)
                 .packetCodec(PacketCodecs.INTEGER)
         );
 
@@ -68,19 +68,19 @@ public class DeferredDataComponentTypeRegistry extends EmptyDeferredRegistry {
         );
 
         private final UnaryOperator<
-                /*? minecraft: >=1.21 {*/ComponentType/*? } else {*//*DataComponentType*//*? }*/
+                /*? if >=1.21 {*/ComponentType/*? } else {*//*DataComponentType*//*? }*/
                 .Builder<T>
                 > handler;
 
         private TypePrefab(UnaryOperator<
-                /*? minecraft: >=1.21 {*/ComponentType/*? } else {*//*DataComponentType*//*? }*/
+                /*? if >=1.21 {*/ComponentType/*? } else {*//*DataComponentType*//*? }*/
                 .Builder<T>
                 > handler) {
             this.handler = handler;
         }
 
-        public /*? minecraft: >=1.21 {*/ComponentType/*? } else {*//*DataComponentType*//*? }*/<T> make() {
-            return handler.apply(/*? minecraft: >=1.21 {*/ComponentType/*? } else {*//*DataComponentType*//*? }*/.builder()).build();
+        public /*? if >=1.21 {*/ComponentType/*? } else {*//*DataComponentType*//*? }*/<T> make() {
+            return handler.apply(/*? if >=1.21 {*/ComponentType/*? } else {*//*DataComponentType*//*? }*/.builder()).build();
         }
     }
 }

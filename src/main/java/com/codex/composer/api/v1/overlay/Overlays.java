@@ -32,6 +32,12 @@ import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client./^? if >=26.2 { ^//^render^//^? } else { ^/gl/^? }^/.RenderPipelines;
 *///? }
 
+//? if 26.4 {
+/*import com.mojang.blaze3d.textures.AbstractTexture;
+import com.mojang.blaze3d.textures.GpuTexture;
+import net.minecraft.client.gui.render.GuiLayer;
+*///? }
+
 public class Overlays {
     public static final PacketEndec<Overlay> ENDEC = PacketEndec.of(OverlayHandler::writeToPacket, OverlayHandler::readFromPacket);
 
@@ -79,7 +85,7 @@ public class Overlays {
         private boolean removed = false;
         private final boolean shouldLoadTextures;
 
-        private TextureOverlay(Identifier texture, Anchor anchor, AnimatedOverlay.Animation animation, double scale, int duration, boolean shouldLoadTextures) {
+        private TextureOverlay(Identifier texture, Anchor anchor, Animation animation, double scale, int duration, boolean shouldLoadTextures) {
             super(anchor, animation, duration);
             this.texture = texture;
             this.scale = scale;
@@ -87,7 +93,7 @@ public class Overlays {
             init();
         }
 
-        private TextureOverlay(Identifier texture, Anchor anchor, AnimatedOverlay.Animation animation, double scale, int enter, int hold, int exit, boolean shouldLoadTextures) {
+        private TextureOverlay(Identifier texture, Anchor anchor, Animation animation, double scale, int enter, int hold, int exit, boolean shouldLoadTextures) {
             super(anchor, animation, enter, hold, exit);
             this.texture = texture;
             this.scale = scale;
@@ -190,7 +196,7 @@ public class Overlays {
                     )
                     *///? } else {
                     (ignored, alpha) -> context.drawTexturedQuad(
-                            /*? if <=1.21.5 {*/RenderLayer::getGuiTextured,/*? } else { *//*RenderPipelines.GUI_TEXTURED,*//*? } */
+                            /*? if <=1.21.5 {*/RenderLayer::getGuiTextured,/*? } elif <=26.3 { *//*RenderPipelines.GUI,*//*? } else {*//*GuiLayer.TEXTURED,*//*?} */
                             texture,
                             x, x + getSize().x(),
                             y, y + getSize().y(),
@@ -214,6 +220,7 @@ public class Overlays {
 
         @Contract("null -> fail")
         private @NotNull Vec2d loadSize(AbstractTexture tex) throws Exception {
+            //? if <=26.3 {
             if (tex instanceof NativeImageBackedTexture nat) {
                 NativeImage image = nat.getImage();
                 if (image == null) {
@@ -243,6 +250,10 @@ public class Overlays {
             }
 
             throw new Exception("Unsupported AbstractTexture type: " + tex.getClass().getName());
+            //?} else {
+            /*GpuTexture gpu = tex.textureView().getTexture();
+            return new Vec2d(gpu.getWidth(0), gpu.getHeight(0));
+            *///? }
         }
 
         @Override
@@ -268,7 +279,7 @@ public class Overlays {
             public TextureOverlay read(PacketByteBuf buf) {
                 return new TextureOverlay(
                         buf.readIdentifier(),
-                        buf.readEnumConstant(Overlay.Anchor.class),
+                        buf.readEnumConstant(Anchor.class),
                         null,
                         buf.readDouble(),
                         3,

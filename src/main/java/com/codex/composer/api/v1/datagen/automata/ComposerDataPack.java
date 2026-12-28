@@ -1,13 +1,14 @@
 package com.codex.composer.api.v1.datagen.automata;
 
+import com.codex.composer.api.v1.datagen.ComposerModelProvider;
 import com.google.common.hash.HashCode;
 import com.google.common.hash.Hashing;
 import com.google.gson.*;
 import net.fabricmc.fabric.api.datagen.v1.FabricDataGenerator;
-import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
 import net.minecraft.data.DataProvider;
 import net.minecraft.data.DataWriter;
-import net.minecraft.registry.RegistryWrapper;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -16,13 +17,15 @@ import java.nio.file.Path;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicReference;
 
 @SuppressWarnings("UnusedReturnValue")
 public class ComposerDataPack {
-    private final MergedProvider group;
+    private final FabricDataGenerator.Pack pack;
+    private final MergeGroup group = new MergeGroup();
 
     private ComposerDataPack(FabricDataGenerator.Pack pack) {
-        this.group = pack.addProvider(MergedProvider::new);
+        this.pack = pack;
     }
 
     public static ComposerDataPack of(FabricDataGenerator.Pack pack) {
@@ -30,11 +33,21 @@ public class ComposerDataPack {
     }
 
     public <T extends DataProvider> T addProvider(FabricDataGenerator.Pack.Factory<T> factory) {
-        return group.add(factory.create(group.output));
+        AtomicReference<T> created = new AtomicReference<>();
+        pack.addProvider((FabricDataGenerator.Pack.Factory<DataProvider>) output -> {
+            created.set(factory.create(output));
+            return group.wrap(created.get());
+        });
+        return created.get();
     }
 
     public <T extends DataProvider> T addProvider(FabricDataGenerator.Pack.RegistryDependentFactory<T> factory) {
-        return group.add(factory.create(group.output, group.lookup));
+        AtomicReference<T> created = new AtomicReference<>();
+        pack.addProvider((output, lookup) -> {
+            created.set(factory.create(output, lookup));
+            return group.wrap(created.get());
+        });
+        return created.get();
     }
 
     public ComposerDataPack oreSets() { return oreSets(true); }
@@ -43,53 +56,96 @@ public class ComposerDataPack {
     public ComposerDataPack blockSets() { return blockSets(true); }
     public ComposerDataPack blockSets(boolean blockTags) { ComposedBlockSetDataProviders.generateFor(this, blockTags); return this; }
 
-    private static final class MergedProvider implements DataProvider {
+    private static final class MergeGroup {
+        private static final Logger LOGGER = LoggerFactory.getLogger("Composer Datagen");
         private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
 
-        final FabricDataOutput output;
-        final CompletableFuture<RegistryWrapper.WrapperLookup> lookup;
-        private final List<DataProvider> providers = new ArrayList<>();
+        private final List<DataProvider> delegates = new ArrayList<>();
+        private final Map<String, Integer> nameCounts = new HashMap<>();
+        private CompletableFuture<List<Map<Path, byte[]>>> plan;
 
-        MergedProvider(FabricDataOutput output, CompletableFuture<RegistryWrapper.WrapperLookup> lookup) {
-            this.output = output;
-            this.lookup = lookup;
+        DataProvider wrap(DataProvider delegate) {
+            int index = delegates.size();
+            delegates.add(delegate);
+
+            int count = nameCounts.merge(delegate.getName(), 1, Integer::sum);
+            String name = count == 1 ? delegate.getName() : delegate.getName() + " #" + count;
+
+            return new DataProvider() {
+                @Override
+                public CompletableFuture<?> run(DataWriter writer) {
+                    return plan().thenAccept(files -> write(writer, files.get(index)));
+                }
+
+                @Override
+                public String getName() {
+                    return name;
+                }
+            };
         }
 
-        <T extends DataProvider> T add(T provider) {
-            providers.add(provider);
-            return provider;
+        private synchronized CompletableFuture<List<Map<Path, byte[]>>> plan() {
+            if (plan == null) plan = generate();
+            return plan;
         }
 
-        @Override
-        public CompletableFuture<?> run(DataWriter writer) {
+        private CompletableFuture<List<Map<Path, byte[]>>> generate() {
             List<Buffer> buffers = new ArrayList<>();
-            CompletableFuture<?>[] futures = new CompletableFuture<?>[providers.size()];
+            List<CompletableFuture<?>> futures = new ArrayList<>();
+            List<ComposerModelProvider> modelProviders = new ArrayList<>();
+            List<Buffer> modelBuffers = new ArrayList<>();
 
-            for (int i = 0; i < providers.size(); i++) {
+            for (DataProvider delegate : delegates) {
                 Buffer buffer = new Buffer();
                 buffers.add(buffer);
-                futures[i] = providers.get(i).run(buffer);
+
+                if (delegate instanceof ComposerModelProvider modelProvider) {
+                    modelProviders.add(modelProvider);
+                    modelBuffers.add(buffer);
+                    continue;
+                }
+
+                futures.add(delegate.run(buffer).whenComplete((result, error) -> {
+                    if (error != null) LOGGER.error("{} failed", delegate.getName(), error);
+                    else LOGGER.info("{} generated {} files", delegate.getName(), buffer.files.size());
+                }));
             }
 
-            return CompletableFuture.allOf(futures).thenRun(() -> {
-                try {
-                    flush(buffers, writer);
-                } catch (IOException e) {
-                    throw new UncheckedIOException(e);
-                }
-            });
+            if (!modelProviders.isEmpty()) {
+                futures.add(ComposerModelProvider.runTogether(modelProviders, modelBuffers)
+                        .whenComplete((result, error) -> {
+                            if (error != null) LOGGER.error("Model generation failed", error);
+                            else for (int i = 0; i < modelProviders.size(); i++) {
+                                LOGGER.info("{} generated {} files", modelProviders.get(i).getName(), modelBuffers.get(i).files.size());
+                            }
+                        }));
+            }
+
+            return CompletableFuture.allOf(futures.toArray(CompletableFuture[]::new)).thenApply(ignored -> assign(buffers));
         }
 
-        private static void flush(List<Buffer> buffers, DataWriter writer) throws IOException {
+        private static List<Map<Path, byte[]>> assign(List<Buffer> buffers) {
             Map<Path, List<byte[]>> all = new TreeMap<>();
-            for (Buffer buffer : buffers) {
-                for (Map.Entry<Path, List<byte[]>> e : buffer.files.entrySet()) {
+            Map<Path, Integer> owners = new HashMap<>();
+            List<Map<Path, byte[]>> result = new ArrayList<>();
+
+            for (int i = 0; i < buffers.size(); i++) {
+                result.add(new TreeMap<>());
+                for (Map.Entry<Path, List<byte[]>> e : buffers.get(i).files.entrySet()) {
                     all.computeIfAbsent(e.getKey(), k -> new ArrayList<>()).addAll(e.getValue());
+                    owners.putIfAbsent(e.getKey(), i);
                 }
             }
-            for (Map.Entry<Path, List<byte[]>> e : all.entrySet()) {
-                byte[] bytes = merge(e.getKey(), e.getValue());
-                writer.write(e.getKey(), bytes, Hashing.sha1().hashBytes(bytes));
+
+            all.forEach((path, blobs) -> result.get(owners.get(path)).put(path, merge(path, blobs)));
+            return result;
+        }
+
+        private static void write(DataWriter writer, Map<Path, byte[]> files) {
+            try {
+                for (Map.Entry<Path, byte[]> e : files.entrySet()) writer.write(e.getKey(), e.getValue(), Hashing.sha1().hashBytes(e.getValue()));
+            } catch (IOException e) {
+                throw new UncheckedIOException(e);
             }
         }
 
@@ -103,9 +159,7 @@ public class ComposerDataPack {
 
             byte[] first = blobs.get(0);
             if (!json) {
-                for (byte[] b : blobs) {
-                    if (!Arrays.equals(first, b)) throw new IllegalStateException("Conflicting non-JSON output at " + p);
-                }
+                for (byte[] b : blobs) if (!Arrays.equals(first, b)) throw new IllegalStateException("Conflicting non-JSON output at " + p);
                 return first;
             }
 
@@ -146,8 +200,10 @@ public class ComposerDataPack {
                     JsonElement existing = out.get(e.getKey());
                     out.add(e.getKey(), existing == null ? e.getValue() : deepMerge(path + "#" + e.getKey(), existing, e.getValue()));
                 }
+
                 return out;
             }
+
             throw new IllegalStateException("Conflicting data generated for " + path);
         }
 
@@ -157,11 +213,6 @@ public class ComposerDataPack {
 
         private static byte[] toBytes(JsonElement element) {
             return GSON.toJson(element).getBytes(StandardCharsets.UTF_8);
-        }
-
-        @Override
-        public String getName() {
-            return "Composer Merged Data";
         }
 
         private static final class Buffer implements DataWriter {

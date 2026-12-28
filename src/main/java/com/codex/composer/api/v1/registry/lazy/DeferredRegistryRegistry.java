@@ -13,9 +13,12 @@ import java.util.function.Supplier;
 import static net.minecraft.registry.Registries.ROOT;
 
 //? if >=1.20.6 {
+import com.mojang.serialization.Codec;
+//? }
+
+//? if >=1.20.6 <=26.3 {
 import net.minecraft.registry.entry.RegistryEntryInfo;
 import net.minecraft.Bootstrap;
-import com.mojang.serialization.Codec;
 //? }
 
 @SuppressWarnings("unchecked")
@@ -54,7 +57,7 @@ public class DeferredRegistryRegistry {
         ROOT.add((RegistryKey) key, registry, lifecycle);
         return registry;
     }
-    *///? } else {
+    *///? } elif <=26.3 {
     public  <T> Registry<T> create(RegistryKey<? extends Registry<T>> key, Initializer<T> initializer) {
         return create(key, (MutableRegistry<T>) (new SimpleRegistry<>(key, Lifecycle.stable(), false)), initializer);
     }
@@ -91,7 +94,40 @@ public class DeferredRegistryRegistry {
         DynamicRegistries.registerSynced(key, codec, options);
         return key;
     }
-    //? }
+    //? } else {
+    /*public <T> Registry<T> create(RegistryKey<? extends Registry<T>> key, Initializer<T> initializer) {
+        return track(key, ROOT.addSimple(key, registry -> {}), initializer);
+    }
+
+    public <T> Registry<T> createIntrusive(RegistryKey<? extends Registry<T>> key, Initializer<T> initializer) {
+        return track(key, ROOT.addSimpleIntrusive(key, registry -> {}), initializer);
+    }
+
+    public <T> DefaultedRegistry<T> create(RegistryKey<? extends Registry<T>> key, String defaultId, Initializer<T> initializer) {
+        return track(key, ROOT.addDefaulted(key, defaultId, registry -> {}), initializer);
+    }
+
+    public <T> DefaultedRegistry<T> createIntrusive(RegistryKey<? extends Registry<T>> key, String defaultId, Initializer<T> initializer) {
+        return track(key, ROOT.addDefaultedIntrusive(key, defaultId, registry -> {}), initializer);
+    }
+
+    private <T, R extends Registry<T>> R track(RegistryKey<? extends Registry<T>> key, R registry, Initializer<T> initializer) {
+        defaultEntries.put(key.getValue(), () -> initializer.run(registry));
+        return registry;
+    }
+
+    public <T> RegistryKey<Registry<T>> createDynamic(Identifier id, Codec<T> codec) {
+        RegistryKey<Registry<T>> key = RegistryKey.ofRegistry(id);
+        DynamicRegistries.register(key, codec);
+        return key;
+    }
+
+    public <T> RegistryKey<Registry<T>> createDynamicSynced(Identifier id, Codec<T> codec, DynamicRegistries.SyncOption... options) {
+        RegistryKey<Registry<T>> key = RegistryKey.ofRegistry(id);
+        DynamicRegistries.registerSynced(key, codec, options);
+        return key;
+    }
+    *///? }
 
     public void finalizeRegistries() {
         defaultEntries.forEach((id, initializer) -> {

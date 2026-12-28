@@ -1,5 +1,7 @@
 package com.codex.composer.internal.command;
 
+import com.codex.composer.api.v1.overlay.impl.AnimatedOverlay;
+import com.codex.composer.api.v1.util.command.AnimatedOverlayAnimationArgumentType;
 import com.codex.composer.api.v1.util.command.ComposerCommand;
 import com.codex.composer.internal.networking.ModNetworking;
 import com.mojang.brigadier.CommandDispatcher;
@@ -18,13 +20,16 @@ import net.minecraft.util.StringIdentifiable;
 import java.util.List;
 import java.util.Locale;
 
+//? if >=26.4
+//import com.codex.composer.internal.registry.ModArgumentTypes;
+
 public class CreditsCommand extends ComposerCommand {
     @Override
     public void register(CommandDispatcher<ServerCommandSource> dispatcher, CommandRegistryAccess registryAccess, CommandManager.RegistrationEnvironment environment) {
         dispatcher.register(
                 CommandManager.literal("credits").then(
                         CommandManager.argument("for", EntityArgumentType.players()).then(
-                                CommandManager.argument("type", CreditsTypeArgumentType.create()).executes(this::roll)
+                                CommandManager.argument("type", CreditsTypeArgumentType.all()).executes(this::roll)
                         )
                 )
         );
@@ -67,17 +72,31 @@ public class CreditsCommand extends ComposerCommand {
     }
 
     public static class CreditsTypeArgumentType extends EnumArgumentType<CreditsType> {
-        protected CreditsTypeArgumentType() {
+        public CreditsTypeArgumentType() {
             super(CreditsType.CODEC, CreditsType::values);
         }
 
-        public static CreditsTypeArgumentType create() {
-            return new CreditsTypeArgumentType();
+        public static final CreditsTypeArgumentType INSTANCE = new CreditsTypeArgumentType();
+
+        //~ if >=26.4 'CreditsTypeArgumentType' -> 'com.mojang.brigadier.arguments.ArgumentType<CreditsType>'
+        public static CreditsTypeArgumentType all() {
+            //? if <=26.3
+            return INSTANCE;
+
+            //? if >=26.4
+            //return INSTANCE.createArgumentType();
         }
 
         public static CreditsType get(CommandContext<ServerCommandSource> ctx, String name) {
             return ctx.getArgument(name, CreditsType.class);
         }
+
+        //? if >=26.4 {
+        /*@Override
+        public Serializer<? extends EnumArgumentType<CreditsType>> getSerializer() {
+            return ModArgumentTypes.CREDITS_TYPE;
+        }
+        *///? }
     }
 
 }

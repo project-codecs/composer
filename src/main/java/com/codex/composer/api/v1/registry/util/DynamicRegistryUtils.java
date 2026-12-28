@@ -108,8 +108,9 @@ public class DynamicRegistryUtils {
         return getRegistry(world, key).map(reg -> reg.getEntry(value).isIn(tag)).orElse(false);
     }
 
-    //? if >=1.20.6 {
+    //? if >=1.20.6 <=26.3 {
     //~ if <=1.21 'access.getOptional' -> 'access.getOptionalWrapper' {
+    //~ if >=26.3 'Impl' -> 'Named'
     public static <T> Optional<? extends RegistryWrapper.Impl<T>> getCommandRegistry(CommandRegistryAccess access, RegistryKey<Registry<T>> key) {
         return access.getOptional(key);
     }

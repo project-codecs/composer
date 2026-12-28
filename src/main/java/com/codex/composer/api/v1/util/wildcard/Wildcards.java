@@ -3,11 +3,7 @@ package com.codex.composer.api.v1.util.wildcard;
 import java.util.ArrayList;
 import java.util.List;
 
-public final class Wildcards {
-    private Wildcards() {
-
-    }
-
+public class Wildcards {
     public static boolean matches(String pattern, String path, char sep) {
         List<String> pTokens = tokenize(pattern, sep);
         List<String> sTokens = tokenize(path, sep);
@@ -24,43 +20,34 @@ public final class Wildcards {
                 last = i + 1;
             }
         }
+
         out.add(str.substring(last));
         return out;
     }
 
-    private static boolean matchTokens(List<String> pat, int pi,
-                                       List<String> path, int si) {
-
+    private static boolean matchTokens(List<String> pat, int pi, List<String> path, int si) {
         while (pi < pat.size() && si < path.size()) {
             String p = pat.get(pi);
 
             if (p.equals("**")) {
                 // collapse multiple **
-                while (pi + 1 < pat.size() && pat.get(pi + 1).equals("**"))
-                    pi++;
+                while (pi + 1 < pat.size() && pat.get(pi + 1).equals("**")) pi++;
 
                 // ** at end consumes everything
-                if (pi == pat.size() - 1)
-                    return true;
+                if (pi == pat.size() - 1) return true;
 
                 // otherwise try consuming variable number of segments
-                for (int k = si; k <= path.size(); k++) {
-                    if (matchTokens(pat, pi + 1, path, k))
-                        return true;
-                }
+                for (int k = si; k <= path.size(); k++) if (matchTokens(pat, pi + 1, path, k)) return true;
                 return false;
             }
 
-            if (!matchSingleSegment(p, path.get(si)))
-                return false;
+            if (!matchSingleSegment(p, path.get(si))) return false;
 
             pi++;
             si++;
         }
 
-        while (pi < pat.size() && pat.get(pi).equals("**"))
-            pi++;
-
+        while (pi < pat.size() && pat.get(pi).equals("**")) pi++;
         return pi == pat.size() && si == path.size();
     }
 
@@ -81,9 +68,7 @@ public final class Wildcards {
             }
 
             // escape regex meta-chars
-            if ("\\.[]{}()+-?^$|".indexOf(c) >= 0) {
-                sb.append("\\");
-            }
+            if ("\\.[]{}()+-?^$|".indexOf(c) >= 0) sb.append("\\");
             sb.append(c);
         }
 

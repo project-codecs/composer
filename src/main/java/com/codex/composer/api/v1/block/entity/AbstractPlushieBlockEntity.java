@@ -21,6 +21,9 @@ import net.minecraft.storage.WriteView;
 //? if >=1.20.6
 import net.minecraft.registry.RegistryWrapper;
 
+//? if >=26.3
+//import net.minecraft.registry.RegistryEntryLookup;
+
 public abstract class AbstractPlushieBlockEntity extends BlockEntity {
     private static final float SQUASH = 3f;
     private static final float SQUASH_EPS = 0.01f;
@@ -75,7 +78,8 @@ public abstract class AbstractPlushieBlockEntity extends BlockEntity {
     }
 
     @Override
-    public NbtCompound toInitialChunkDataNbt( /*? if >=1.20.6 { */RegistryWrapper.WrapperLookup registries /*?}*/) {
+    public NbtCompound toInitialChunkDataNbt(/*? if >=1.20.6 <=26.3 { */RegistryWrapper.WrapperLookup registries /*?} elif >=26.4 {*//*RegistryEntryLookup.RegistryLookup registries*//*?}*/) {
         return this.createNbt( /*? if >=1.20.6 { */registries /*?}*/);
     }
+
 }

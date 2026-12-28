@@ -10,14 +10,15 @@
         "multiblocks.WorldChunkMixin",
         "soul_binding.ItemMixin",
         "soul_binding.PlayerEntityMixin",
+        "soul_binding.PlayerInventoryMixin",
         "soul_binding.ServerPlayerEntityMixin"
     ],
     "client": [
         "credits.ClientPlayNetworkHandlerMixin",
         "credits.CreditsAndAttributionScreenMixin",
         "credits.CreditsScreenMixin",
-        "datagen.BlockStateModelGeneratorMixin$BlockTexturePoolMixin",
         "datagen.BlockStateModelGeneratorMixin",
+        "datagen.BlockStateModelGeneratorMixin$BlockTexturePoolMixin",
         "duped_binds.ControlsOptionsScreenMixin",
         "duped_binds.GameOptionsMixin",
         "duped_binds.KeyBindingEntryMixin",

@@ -2,7 +2,7 @@ package com.codex.composer.api.v1.registry.lazy;
 
 import net.minecraft.util.Identifier;
 
-public class EmptyDeferredRegistry {
+public abstract class EmptyDeferredRegistry {
     protected final String modId;
 
     public EmptyDeferredRegistry(String modId) {
