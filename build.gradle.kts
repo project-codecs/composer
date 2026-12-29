@@ -106,6 +106,16 @@ fabricApi {
     configureDataGeneration {
         client = true
     }
+
+    if (sc.current.version == "1.21.4") {
+        configureTests {
+            createSourceSet = true
+            modId = "composer-test"
+            enableGameTests = true
+            enableClientGameTests = false
+            eula = true
+        }
+    }
 }
 
 java {

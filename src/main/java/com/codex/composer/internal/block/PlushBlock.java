@@ -32,8 +32,6 @@ public class PlushBlock extends AbstractPlushieBlock {
     protected MapCodec<? extends BlockWithEntity> getCodec() {
         return BlockWithEntity.createCodec(PlushBlock::new);
     }
-    //? } else {
-
     //? }
 
     @Override
