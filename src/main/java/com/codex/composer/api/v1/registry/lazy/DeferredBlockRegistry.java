@@ -34,11 +34,11 @@ public class DeferredBlockRegistry extends BaseDeferredRegistry<Block> {
     }
 
     public ComposedBlockFamily family(String baseName, ComposedBlockFamily.BaseType type) {
-        return new ComposedBlockFamily(modId, baseName, null, type);
+        return new ComposedBlockFamily(this, baseName, null, type);
     }
 
     public ComposedBlockFamily family(String baseName, Block existingBase, ComposedBlockFamily.BaseType type) {
-        return new ComposedBlockFamily(modId, baseName, existingBase, type);
+        return new ComposedBlockFamily(this, baseName, existingBase, type);
     }
 
     @FunctionalInterface

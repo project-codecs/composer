@@ -12,4 +12,8 @@ public abstract class EmptyDeferredRegistry {
     protected Identifier id(String path) {
         return Identifier.of(modId, path);
     }
+
+    public String getModId() {
+        return modId;
+    }
 }

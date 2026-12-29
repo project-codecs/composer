@@ -1,3 +1,6 @@
+import net.fabricmc.loom.task.AbstractRunTask
+import org.gradle.api.tasks.testing.logging.TestExceptionFormat
+
 plugins {
     id("com.modrinth.minotaur") version "2+"
     id("me.modmuss50.mod-publish-plugin")
@@ -43,7 +46,7 @@ repositories {
     maven("https://maven.nucleoid.xyz/") { name = "Nucleoid" }
     maven("https://repo.codemc.io/repository/relativitymc/") { name = "RelativityMc" }
     maven("https://maven.sinytra.org") { name = "Sinytra" }
-    maven("https://dl.cloudsmith.io/public/project-codex/ambarella/maven/") { name = "Codex/Ambarella" }
+    maven("https://maven.zn0n.cc/releases") { name = "zn0n3 Maven" }
 
     mavenCentral()
 }
@@ -57,6 +60,7 @@ dependencies {
 
     testImplementation(platform("org.junit:junit-bom:${prop("deps.junit")}"))
     testImplementation("org.junit.jupiter:junit-jupiter")
+    testImplementation("net.fabricmc:fabric-loader-junit:${prop("deps.fabric_loader")}")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 
     implementation("com.codex:ambarella:${prop("deps.ambarella")}")
@@ -150,10 +154,25 @@ tasks {
         into(rootProject.file("artifacts"))
     }
 
-    test {
+    val toolchains = project.extensions.getByType<JavaToolchainService>()
+    withType<AbstractRunTask>().configureEach {
+        javaLauncher = toolchains.launcherFor {
+            languageVersion = JavaLanguageVersion.of(requiredJava.majorVersion.toInt())
+        }
+    }
+
+    withType<Test>().configureEach {
+        javaLauncher = toolchains.launcherFor {
+            languageVersion = JavaLanguageVersion.of(requiredJava.majorVersion.toInt())
+        }
+
         useJUnitPlatform()
+        workingDir = layout.buildDirectory.dir("junit").get().asFile
+        doFirst { workingDir.mkdirs() }
+
         testLogging {
             events("passed", "skipped", "failed")
+            exceptionFormat = TestExceptionFormat.FULL
         }
     }
 
@@ -235,11 +254,16 @@ publishing {
     }
 
     repositories {
-        maven("https://maven.cloudsmith.io/project-codex/composer/") {
-            name = "cloudsmith"
+        maven("https://maven.zn0n.cc/releases") {
+            name = "zn0n3"
+
             credentials {
-                username = env("CLOUDSMITH_USERNAME")
-                password = env("CLOUDSMITH_API_KEY")
+                username = env("REPOSILITE_UNAME")
+                password = env("REPOSILITE_SECRET")
+            }
+
+            authentication {
+                create<BasicAuthentication>("basic")
             }
         }
     }

@@ -6,7 +6,6 @@ import net.minecraft.block.*;
 import net.minecraft.block.piston.PistonBehavior;
 import net.minecraft.data.family.BlockFamily;
 import net.minecraft.data.family.BlockFamily.Variant;
-import net.minecraft.item.BlockItem;
 import net.minecraft.recipe.book.RecipeCategory;
 import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.registry.tag.TagKey;
@@ -16,7 +15,6 @@ import oshi.util.tuples.Pair;
 
 import java.util.*;
 import java.util.function.BiConsumer;
-import java.util.function.Function;
 import java.util.function.Supplier;
 
 //? if >=1.21.3
@@ -234,12 +232,11 @@ public final class ComposedBlockFamily {
     private @Nullable BlockFamily.Builder result;
     private @Nullable TagKey<Block> minableTag;
     private final List<TagKey<Block>> extraTags = new ArrayList<>();
-    private @Nullable Function<Variant, BlockItem> itemMap;
     private @Nullable ComposedItemFamily itemFamily;
 
-    public ComposedBlockFamily(String modId, String baseName, @Nullable Block existingBase, BaseType type) {
-        this.modId = modId;
-        this.registry = new DeferredBlockRegistry(modId);
+    public ComposedBlockFamily(DeferredBlockRegistry reg, String baseName, @Nullable Block existingBase, BaseType type) {
+        this.modId = reg.getModId();
+        this.registry = reg;
         this.baseName = baseName;
         this.existingBase = existingBase;
         this.type = type;

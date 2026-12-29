@@ -16,11 +16,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The option to make ores have no smelting recipes registered by @zn0n
 - Instantiatable deferred registrar that works for all registries by @zn0n
 - Deferred game rule registry by @zn0n
+- JUnit & Game tests
 
 ### Changed
 - Deprecate v1/DeferredItemRegistry in favor of v2 by @zn0n_
 - ComposerLanguageProvider extends SemiLanguageProvider to share utility methods by @zn0n
 - Renamed DeferredItemGroupRegistry#registerItemGroup to #register by @zn0n
+- Bump fabric api on 1.20.1, 1.21.11 & 26.2
+- Move to zn0n3 maven
+- Switch to ambarella 4.0 on zn0n3 maven
+
+### Fixed
+- 1.20.6 not working due to invalid mixins
 
 ### Removed
 - BrewingRecipeUtils above 26.2 by @zn0n_

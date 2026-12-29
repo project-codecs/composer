@@ -22,7 +22,7 @@ public final class IdentifierMap<T> extends HashMap<Identifier, T> {
     }
 
     public T put(String key, T value) {
-        if (hasModId) throw new IllegalArgumentException("Cannot use put(String, T) on an IdentifierMap with no modId provided!");
+        if (!hasModId) throw new IllegalArgumentException("Cannot use put(String, T) on an IdentifierMap with no modId provided!");
         return put(Identifier.of(modId, key), value);
     }
 
