@@ -1,0 +1,50 @@
+---
+title: Ore sets
+---
+`OreSet` registers the items and blocks for a material from one builder. These sets are set up similar to
+block families, they contain a list of variants that will be registered and the properties of said variants.
+
+## Creating a set
+```java
+public static final OreSet ALUMINIUM = OreSet.create(Starstruck.MOD_ID, "aluminium", ModItems.ITEMS, ModBlocks.BLOCKS)
+        .rawMaterial().name(RAW_MATERIAL, "bauxite")
+        .stoneOre().name(STONE_ORE, "bauxite_ore")
+        .deepslateOre().name(DEEPSLATE_ORE, "deepslate_bauxite_ore")
+        .storageBlock().ingot()
+        .noSmelting()
+        .register(); // Cannot be modified after #register is called
+```
+
+## Variants
+| Method | Variant | Default name | Requires |
+|---|---|---|---|
+| `rawMaterial()` | `RAW_MATERIAL` | `raw_aluminium` | |
+| `ingot()` | `INGOT` | `<name> + _ingot` | |
+| `nugget()` | `NUGGET` | `<name> + _nugget` | ingot |
+| `stoneOre()` | `STONE_ORE` | `<name> + _ore` | raw material or ingot |
+| `deepslateOre()` | `DEEPSLATE_ORE` | `deepslate_ + <name> + _ore` | raw material or ingot |
+| `storageBlock()` | `STORAGE_BLOCK` | `<name> + _block` | ingot |
+| `rawStorageBlock()` | `RAW_STORAGE_BLOCK` | `raw_ + <name> + _block` | raw material |
+
+`with(Variant...)` requests several at once.
+`name(variant, "registry_name")` overrides a name.
+
+## Options
+| Method | Default |
+|---|---|
+| `tier(NONE, STONE, IRON or DIAMOND)` | `STONE` |
+| `smeltingExperience(float)` | `0.7` |
+| `smeltingTime(ticks)` | `200` |
+| `blastingTime(ticks)` | `100` |
+| `miningExperience(min, max)` | `0, 0` |
+| `noSmelting()` | Smelting is on |
+
+## Access
+`block(variant)` and `item(variant)` return `null` if absent. `tBlock` and `tItem` throw instead. There are also shortcuts such as `getRaw()`, `getIngot()`, `getOre()` and `getStorageBlockItem()`. `OreSet.allOf(modId)` lists registered sets.
+
+## Translations
+This works essentially the same as the block set's translation builder:
+```java
+ore(ALUMINIUM).ingot("Aluminium Ingot").stoneOre("Bauxite Ore")....apply();
+baseEnglishOre(ALUMINIUM, "Aluminium").rawMaterial("Bauxite")....apply();
+```

@@ -4,7 +4,6 @@ import com.codex.composer.api.v1.registry.util.ComposedBlockFamily;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.Block;
 import net.minecraft.registry.Registries;
-import net.minecraft.registry.Registry;
 
 import java.util.function.UnaryOperator;
 
@@ -13,13 +12,9 @@ import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 //? }
 
-public class DeferredBlockRegistry extends EmptyDeferredRegistry {
+public class DeferredBlockRegistry extends BaseDeferredRegistry<Block> {
     public DeferredBlockRegistry(String modId) {
-        super(modId);
-    }
-
-    public <T extends Block> T register(String name, T block) {
-        return Registry.register(Registries.BLOCK, id(name), block);
+        super(Registries.BLOCK, modId);
     }
 
     public <T extends Block> T register(String name, BlockProvider<T> newBlock, AbstractBlock.Settings settings) {
@@ -39,11 +34,11 @@ public class DeferredBlockRegistry extends EmptyDeferredRegistry {
     }
 
     public ComposedBlockFamily family(String baseName, ComposedBlockFamily.BaseType type) {
-        return new ComposedBlockFamily(modId, baseName, null, type);
+        return new ComposedBlockFamily(this, baseName, null, type);
     }
 
     public ComposedBlockFamily family(String baseName, Block existingBase, ComposedBlockFamily.BaseType type) {
-        return new ComposedBlockFamily(modId, baseName, existingBase, type);
+        return new ComposedBlockFamily(this, baseName, existingBase, type);
     }
 
     @FunctionalInterface

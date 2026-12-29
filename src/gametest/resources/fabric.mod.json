@@ -1,0 +1,16 @@
+{
+    "schemaVersion": 1,
+    "id": "composer-test",
+    "version": "1.0.0",
+    "name": "Composer Game Tests",
+    "environment": "*",
+    "entrypoints": {
+        "fabric-gametest": [
+            "com.codex.composer.gametest.SanityTest",
+            "com.codex.composer.gametest.multiblock.MultiblockTests"
+        ],
+        "main": [
+            "com.codex.composer.testmod.TestModMain"
+        ]
+    }
+}

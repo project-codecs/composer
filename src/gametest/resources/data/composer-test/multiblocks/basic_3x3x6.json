@@ -1,0 +1,44 @@
+{
+    "id": "composer-test:basic_3x3x6",
+    "controller_pos": { "x": 1, "y": 1, "z": 0 },
+    "layers": [
+        [
+            "WWW",
+            "WWW",
+            "WWW"
+        ],
+        [
+            "WWW",
+            "E E",
+            "WCW"
+        ],
+        [
+            "WWW",
+            "W W",
+            "WWW"
+        ],
+        [
+            "*W*",
+            "W W",
+            "*W*"
+        ],
+        [
+            "*W*",
+            "W W",
+            "***"
+        ],
+        [
+            "*W*",
+            "* *",
+            "***"
+        ]
+    ],
+    "pattern": {
+        "W": "minecraft:white_concrete",
+        "C": "composer-test:test_controller",
+        "E": { "block": "minecraft:white_concrete", "extensions": ["extension"] }
+    },
+    "extensions": {
+        "extension": { "block": "composer-test:test_extension", "min": 1, "max": 1 }
+    }
+}

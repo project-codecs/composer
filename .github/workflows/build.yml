@@ -1,12 +1,17 @@
-name: Build & Qodana
+name: Build
+
 on:
-  - push
-  - pull_request
-  - workflow_dispatch
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   build:
+    name: Build
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout
         uses: actions/checkout@v6
@@ -14,28 +19,26 @@ jobs:
       - name: Java Setup
         uses: actions/setup-java@v6
         with:
-          distribution: "corretto"
+          distribution: corretto
           java-version: 25
 
       - name: Gradle Setup
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Make gradlew executable
+      - name: Make Gradle executable
         run: chmod +x gradlew
 
-      - name: Build
-        run: ./gradlew buildAndCollect collectArtifacts -Prelease=true -Pdev=false
+      - name: Build artifacts
+        run: |
+          ./gradlew buildAndCollect collectArtifacts \
+            -x test \
+            -Prelease=true \
+            -Pdev=false
 
-      - name: 'Qodana Scan'
-        uses: JetBrains/qodana-action@v2025.2
-        with:
-          pr-mode: false
-        env:
-          QODANA_TOKEN: ${{ secrets.QODANA_TOKEN }}
-          QODANA_ENDPOINT: 'https://qodana.cloud'
-
-      - name: Get Build Artifacts
+      - name: Upload artifacts
         uses: actions/upload-artifact@v6
         with:
-          name: Artifacts
+          name: Build Artifacts
           path: artifacts/
+          if-no-files-found: error
+          retention-days: 14

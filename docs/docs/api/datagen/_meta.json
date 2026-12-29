@@ -1,5 +1,7 @@
 {
+    "automata": "Automatic Generators",
     "lang": "Language",
     "models.mdx": "",
-    "multiblock.mdx": ""
+    "multiblock.mdx": "",
+    "composer_data_pack.mdx": ""
 }

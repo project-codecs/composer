@@ -1,6 +1,5 @@
 package com.codex.composer.api.v2.registry.lazy;
 
-import com.codex.composer.api.v0.registry.lazy.AbstractItemRegisterable;
 import com.codex.composer.api.v1.registry.lazy.EmptyDeferredRegistry;
 import com.codex.composer.api.v1.registry.util.ComposedBlockFamily;
 import com.codex.composer.api.v2.registry.lazy.struct.ComposedItemFamily;
@@ -21,13 +20,12 @@ import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.function.UnaryOperator;
 
-import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-//? legacy {
+//? if legacy {
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 //? } else
 //import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
@@ -35,7 +33,7 @@ import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 //? if >=1.20.6
 import net.minecraft.registry.RegistryKeys;
 
-public class DeferredItemRegistry extends EmptyDeferredRegistry implements AbstractItemRegisterable {
+public class DeferredItemRegistry extends EmptyDeferredRegistry {
     private static final Logger LOGGER = LoggerFactory.getLogger("composer");
 
     private record Entry(Item item, int order, @Nullable Item anchor, boolean after) {}
@@ -46,6 +44,7 @@ public class DeferredItemRegistry extends EmptyDeferredRegistry implements Abstr
     private final @Nullable RegistryKey<ItemGroup> defaultGroup;
     private final Set<RegistryKey<ItemGroup>> usedGroups = new LinkedHashSet<>();
     private boolean finalized = false;
+    private ItemPlacement currentPlacement = ItemPlacement.inherit();
 
     public DeferredItemRegistry(String modId) {
         this(modId, null);
@@ -57,62 +56,80 @@ public class DeferredItemRegistry extends EmptyDeferredRegistry implements Abstr
     }
 
     public Item register(String name) {
-        return registerInternal(name, Item::new, new Item.Settings(), ItemPlacement.inherit());
+        return registerInternal(name, Item::new, new Item.Settings(), currentPlacement);
     }
 
     public Item register(String name, Item.Settings settings) {
-        return registerInternal(name, Item::new, settings, ItemPlacement.inherit());
+        return registerInternal(name, Item::new, settings, currentPlacement);
     }
 
     public <I extends Item> I register(String name, Function<Item.Settings, I> factory) {
-        return registerInternal(name, factory, new Item.Settings(), ItemPlacement.inherit());
+        return registerInternal(name, factory, new Item.Settings(), currentPlacement);
     }
 
     public <I extends Item> I register(String name, Function<Item.Settings, I> factory, Item.Settings settings) {
-        return registerInternal(name, factory, settings, ItemPlacement.inherit());
+        return registerInternal(name, factory, settings, currentPlacement);
     }
 
     public Item withSettings(String name, UnaryOperator<Item.Settings> settings) {
-        return registerInternal(name, Item::new, settings.apply(new Item.Settings()), ItemPlacement.inherit());
+        return registerInternal(name, Item::new, settings.apply(new Item.Settings()), currentPlacement);
     }
 
     public <I extends Item> I withSettings(String name, Function<Item.Settings, I> factory, UnaryOperator<Item.Settings> settings) {
-        return registerInternal(name, factory, settings.apply(new Item.Settings()), ItemPlacement.inherit());
+        return registerInternal(name, factory, settings.apply(new Item.Settings()), currentPlacement);
     }
 
     public BlockItem registerBlock(Block block, String name) {
-        return registerInternal(name, s -> new BlockItem(block, s), new Item.Settings(), ItemPlacement.inherit());
+        return registerInternal(name, s -> new BlockItem(block, s), new Item.Settings(), currentPlacement);
     }
 
     public BlockItem registerBlock(Block block, String name, Item.Settings settings) {
-        return registerInternal(name, s -> new BlockItem(block, s), settings, ItemPlacement.inherit());
+        return registerInternal(name, s -> new BlockItem(block, s), settings, currentPlacement);
     }
 
     public BlockItem registerBlock(Block block, String name, UnaryOperator<Item.Settings> settings) {
-        return registerInternal(name, s -> new BlockItem(block, s), settings.apply(new Item.Settings()), ItemPlacement.inherit());
+        return registerInternal(name, s -> new BlockItem(block, s), settings.apply(new Item.Settings()), currentPlacement);
     }
 
     public ItemBuilder<Item> item(String name) {
-        return new ItemBuilder<>(name, Item::new);
+        return new ItemBuilder<>(name, Item::new, currentPlacement);
     }
 
     public ItemBuilder<BlockItem> blockItem(Block block, String name) {
-        return new ItemBuilder<>(name, s -> new BlockItem(block, s));
+        return new ItemBuilder<>(name, s -> new BlockItem(block, s), currentPlacement);
+    }
+
+    public DeferredItemRegistry placed(ItemPlacement placement) {
+        this.currentPlacement = placement;
+        return this;
+    }
+
+    public DeferredItemRegistry placed(int group) {
+        return placed(currentPlacement.order(group));
+    }
+
+    public DeferredItemRegistry placedAfter(Item anchor) {
+        return placed(currentPlacement.after(anchor));
+    }
+
+    public DeferredItemRegistry placedBefore(Item anchor) {
+        return placed(currentPlacement.before(anchor));
     }
 
     public final class ItemBuilder<I extends Item> {
         private final String name;
         private final Function<Item.Settings, I> factory;
         private UnaryOperator<Item.Settings> settings = UnaryOperator.identity();
-        private ItemPlacement placement = ItemPlacement.inherit();
+        private ItemPlacement placement;
 
-        private ItemBuilder(String name, Function<Item.Settings, I> factory) {
+        private ItemBuilder(String name, Function<Item.Settings, I> factory, ItemPlacement placement) {
             this.name = name;
             this.factory = factory;
+            this.placement = placement;
         }
 
         public <J extends Item> ItemBuilder<J> factory(Function<Item.Settings, J> newFactory) {
-            ItemBuilder<J> next = new ItemBuilder<>(name, newFactory);
+            ItemBuilder<J> next = new ItemBuilder<>(name, newFactory, placement);
             next.settings = this.settings;
             next.placement = this.placement;
             return next;

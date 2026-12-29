@@ -22,10 +22,10 @@ public abstract class ControlsOptionsScreenMixin extends GameOptionsScreen {
     }
 
     //? if <=1.21.6 {
-    @Inject(method = /*~ if <=1.20.4 'addOptions' -> 'init' {*/"addOptions"/*~}*/, at = @At("TAIL"))
+    @Inject(method = /*~ if <=1.20.6 'addOptions' -> 'init' {*/"addOptions"/*~}*/, at = @At("TAIL"))
     public void composer$addConfigButton(CallbackInfo ci) {
         if (Composer.disableDupedBinds()) return;
-        //? if <=1.20.4 {
+        //? if <=1.20.6 {
         /*DupedBindsConfigScreen.modify(this, this::addDrawableChild);
         *///? } else {
         DupedBindsConfigScreen.modify((ControlsOptionsScreen) (Object) this);

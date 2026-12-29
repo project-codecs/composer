@@ -1,0 +1,69 @@
+---
+title: Block families
+---
+Registers a base block and its variants (stairs, slabs and so on) as a vanilla `BlockFamily`.
+
+## Creating a family
+Although block and item families can be created directly with the constructor as follows:
+```java
+public static final ComposedBlockFamily MAPLE = new ComposedBlockFamily(ModRegistries.BLOCKS, "maple_planks", null, ComposedBlockFamily.BaseType.WOOD)
+        .stairs().slab().fence().fenceGate().door().trapdoor().sign().register();
+public static final ComposedItemFamily MAPLE_ITEMS = ComposedItemFamily.of(MAPLE);
+```
+This is not recommended, instead the appropriate registries should be used:
+```java
+private static final DeferredBlockRegistry BLOCKS = ...;
+private static final DeferredItemRegistry ITEMS = ...;
+
+// This registers the base block as well:
+public static final ComposedBlockFamily MAPLE = BLOCKS.family("maple_planks", ComposedBlockFamily.BaseType.WOOD)...;
+// This uses the provided block as the base:
+public static final ComposedBlockFamily MAPLE = BLOCKS.family("maple_planks", MAPLE_PLANKS, ComposedBlockFamily.BaseType.WOOD)...;
+
+public static final ComposedItemFamily MAPLE_ITEMS = ITEMS.register(MAPLE);
+```
+
+Although `BaseType` looks like an enum, it is a `record`, and it can be instantiated.
+Fence gates and signs need a wood type, so call `woodType(...)` if the base type has none.
+`register()` returns the family, `build()` returns the `BlockFamily` and `end()` returns its builder.
+
+## Variants
+- All supported variants: button, chiseled, cracked, cut, door, fence, fence gate, sign, slab, stairs, pressure plate, polished, trapdoor, wall, mosaic, custom fence, custom fence gate
+- 26.1+: bricks, cobbled, tiles
+- 26.2+: hanging sign, custom hanging sign, log, stripped log, pillar
+
+Signs register their wall variant automatically.
+
+## Naming
+The prefix comes from the base name: `maple_planks` becomes `maple`, `stone_bricks` becomes `stone_brick`.
+Most variants are suffixed (`maple_stairs`). Chiseled, cracked, cut, polished and cobbled go before the base name.
+Use `prefix(...)` or `name(variant, ...)` to change this.
+
+## Options
+| Method | Effect |
+|---|---|
+| `settingsFrom(Block)` | Copies block settings from another block |
+| `blockSetType(...)`, `woodType(...)` | Overrides the base type's values |
+| `minableTag(tag)` | Changes the mining tool tag |
+| `tagAll(tags...)` | Tags every block the family registers |
+| `onRegister((name, block) -> ...)` | Runs for each registered block |
+| `noGenerateModels()` | Disables vanilla family variant models |
+| `noGenerateRecipes()` | Disables crafting recipes |
+| `generateStonecutterRecipes()` | Enables stonecutting recipes |
+| `noGenerateCrackingRecipes()` | 26.2+: disables cracking recipes |
+| `group(...)`, `unlockCriterionName(...)` | Recipe metadata |
+
+## Translations
+There are two ways to make translations for block families; either by manually providing a translation for each
+variant, or by using the `baseEnglish` method, which takes a singular and a plural base name which it then suffixes
+and prefixes with the correct english block names.
+
+This is recommended to be done in a ComposerLanguageProvider or SemiLanguageProvider:
+```java
+// Manual
+family(MAPLE).base("Maple Planks").stairs("Maple Stairs")....apply();
+
+// Base english
+baseEnglishFamily(MAPLE, "Maple Planks", "Maple") // This needs a plural and singular: "Maple Stairs", "Cracked Maple Planks"
+baseEnglish(DOLOMITE, "Dolomite") // This doesnt: "Dolomite Pressure Plate", "Polished Dolomite"
+```

@@ -12,7 +12,7 @@ import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.RegistryByteBuf;
 //?} elif <=1.20.4
-// import com.codex.composer.api.v1.networking.struct.Side;
+ //import com.codex.composer.api.v1.networking.struct.Side;
 
 public final class PacketPlatform {
     private PacketPlatform() {}

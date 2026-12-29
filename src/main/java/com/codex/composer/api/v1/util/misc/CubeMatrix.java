@@ -23,7 +23,7 @@ public class CubeMatrix<T> {
         if (byX == null) return def;
         Map<Integer, T> byY = byX.get(pos.y);
         if (byY == null) return def;
-        return byY.get(pos.z);
+        return byY.getOrDefault(pos.z, def);
     }
 
     public @Nullable T get(Vector3i pos) {

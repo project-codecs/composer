@@ -1,0 +1,57 @@
+name: Tests
+
+on:
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: JUnit Tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Install additional JDK toolchains
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y openjdk-17-jdk openjdk-21-jdk
+
+      - name: Java Setup
+        uses: actions/setup-java@v6
+        with:
+          distribution: corretto
+          java-version: 25
+
+      - name: Gradle Setup
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Make Gradle executable
+        run: chmod +x gradlew
+
+      - name: Run JUnit tests
+        run: |
+          ./gradlew test \
+            -Prelease=true \
+            -Pdev=false
+
+      - name: Run GameTests
+        run: |
+          ./gradlew :1.21.4:runGameTest \
+            -Prelease=true \
+            -Pdev=false
+
+      - name: Upload JUnit reports
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: JUnit-Reports
+          path: |
+            **/build/test-results/test/
+            **/build/reports/tests/test/
+          if-no-files-found: ignore
+          retention-days: 7

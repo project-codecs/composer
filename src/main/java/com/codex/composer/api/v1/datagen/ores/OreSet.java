@@ -1,7 +1,7 @@
 package com.codex.composer.api.v1.datagen.ores;
 
-import com.codex.composer.api.v0.registry.lazy.AbstractItemRegisterable;
 import com.codex.composer.api.v1.registry.lazy.DeferredBlockRegistry;
+import com.codex.composer.api.v2.registry.lazy.DeferredItemRegistry;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
@@ -57,13 +57,13 @@ public class OreSet {
         return Collections.unmodifiableList(ALL.getOrDefault(modId, List.of()));
     }
 
-    public static OreSet create(String modId, String id, AbstractItemRegisterable items, DeferredBlockRegistry blocks) {
+    public static OreSet create(String modId, String id, DeferredItemRegistry items, DeferredBlockRegistry blocks) {
         return new OreSet(modId, id, items, blocks);
     }
 
     private final String modId;
     private final String id;
-    private final AbstractItemRegisterable itemRegistry;
+    private final DeferredItemRegistry itemRegistry;
     private final DeferredBlockRegistry blockRegistry;
 
     private final Set<Variant> requested = EnumSet.noneOf(Variant.class);
@@ -78,8 +78,9 @@ public class OreSet {
     private int minMiningXp = 0;
     private int maxMiningXp = 0;
     private boolean registered = false;
+    private boolean smeltable = true;
 
-    private OreSet(String modId, String id, AbstractItemRegisterable itemRegistry, DeferredBlockRegistry blockRegistry) {
+    private OreSet(String modId, String id, DeferredItemRegistry itemRegistry, DeferredBlockRegistry blockRegistry) {
         this.modId = modId;
         this.id = id;
         this.itemRegistry = itemRegistry;
@@ -137,6 +138,12 @@ public class OreSet {
         return this;
     }
 
+    public OreSet noSmelting() {
+        notLocked();
+        this.smeltable = false;
+        return this;
+    }
+
     public OreSet register() {
         notLocked();
         validate();
@@ -184,7 +191,7 @@ public class OreSet {
 
     private String defaultName(Variant variant) {
         return switch (variant) {
-            case RAW_MATERIAL -> id + "_raw";
+            case RAW_MATERIAL -> "raw_" + id;
             case INGOT -> id + "_ingot";
             case NUGGET -> id + "_nugget";
             case STONE_ORE -> id + "_ore";
@@ -212,6 +219,7 @@ public class OreSet {
     public float smeltingExperience() { return smeltingExperience; }
     public int smeltingTime() { return smeltingTime; }
     public int blastingTime() { return blastingTime; }
+    public boolean isSmeltable() { return smeltable; }
 
     public boolean has(Variant variant) {
         return requested.contains(variant);
@@ -253,6 +261,7 @@ public class OreSet {
 
     public List<ItemConvertible> smeltingInputs() {
         locked();
+        if (!isSmeltable()) return List.of();
         List<ItemConvertible> inputs = new ArrayList<>();
         if (itemMap.containsKey(Variant.RAW_MATERIAL)) inputs.add(itemMap.get(Variant.RAW_MATERIAL));
         if (blockMap.containsKey(Variant.STONE_ORE)) inputs.add(blockMap.get(Variant.STONE_ORE));
