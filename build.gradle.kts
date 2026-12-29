@@ -124,7 +124,7 @@ java {
     sourceCompatibility = requiredJava
 }
 
-val canPublish = present("REPOSILITE_UNAME") && present("REPOSILITE_STATIC")
+val canPublish = present("REPOSILITE_UNAME") && present("REPOSILITE_SECRET")
 tasks {
     processResources {
         val props = mapOf(
