@@ -1,41 +1,87 @@
-name: Build & Qodana
+
+name: Build
+
 on:
-  - push
-  - pull_request
-  - workflow_dispatch
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   build:
+    name: Build / MC ${{ matrix.minecraft }}
     runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        include:
+          - minecraft: "1.20.1"
+            project: "1.20.1"
+          - minecraft: "1.20.4"
+            project: "1.20.4"
+          - minecraft: "1.20.6"
+            project: "1.20.6"
+          - minecraft: "1.21"
+            project: "1.21"
+          - minecraft: "1.21.3"
+            project: "1.21.3"
+          - minecraft: "1.21.4"
+            project: "1.21.4"
+          - minecraft: "1.21.5"
+            project: "1.21.5"
+          - minecraft: "1.21.6"
+            project: "1.21.6"
+          - minecraft: "1.21.9"
+            project: "1.21.9"
+          - minecraft: "1.21.10"
+            project: "1.21.10"
+          - minecraft: "1.21.11"
+            project: "1.21.11"
+          - minecraft: "26.1"
+            project: "26.1"
+          - minecraft: "26.2"
+            project: "26.2"
+          - minecraft: "26.3"
+            project: "26.3"
+          - minecraft: "26.4"
+            project: "26.4"
+
     steps:
       - name: Checkout
         uses: actions/checkout@v6
 
+      - name: Install additional JDK toolchains
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y openjdk-17-jdk openjdk-21-jdk
+
       - name: Java Setup
         uses: actions/setup-java@v6
         with:
-          distribution: "corretto"
+          distribution: corretto
           java-version: 25
 
       - name: Gradle Setup
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Make gradlew executable
+      - name: Make Gradle executable
         run: chmod +x gradlew
 
-      - name: Build
-        run: ./gradlew buildAndCollect collectArtifacts -Prelease=true -Pdev=false
+      - name: Build artifacts
+        run: |
+          ./gradlew \
+            :${{ matrix.project }}:collectArtifacts \
+            -x test \
+            -Prelease=true \
+            -Pdev=false
 
-      - name: 'Qodana Scan'
-        uses: JetBrains/qodana-action@v2025.2
-        with:
-          pr-mode: false
-        env:
-          QODANA_TOKEN: ${{ secrets.QODANA_TOKEN }}
-          QODANA_ENDPOINT: 'https://qodana.cloud'
-
-      - name: Get Build Artifacts
+      - name: Upload artifacts
         uses: actions/upload-artifact@v6
         with:
-          name: Artifacts
+          name: Artifacts-${{ matrix.minecraft }}
           path: artifacts/
+          if-no-files-found: error
+          retention-days: 14

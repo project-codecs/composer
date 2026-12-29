@@ -1,0 +1,118 @@
+name: Tests
+
+on:
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  junit:
+    name: JUnit / MC ${{ matrix.minecraft }}
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        include:
+          - minecraft: "1.20.1"
+            project: "1.20.1"
+          - minecraft: "1.20.4"
+            project: "1.20.4"
+          - minecraft: "1.20.6"
+            project: "1.20.6"
+          - minecraft: "1.21"
+            project: "1.21"
+          - minecraft: "1.21.3"
+            project: "1.21.3"
+          - minecraft: "1.21.4"
+            project: "1.21.4"
+          - minecraft: "1.21.5"
+            project: "1.21.5"
+          - minecraft: "1.21.6"
+            project: "1.21.6"
+          - minecraft: "1.21.9"
+            project: "1.21.9"
+          - minecraft: "1.21.10"
+            project: "1.21.10"
+          - minecraft: "1.21.11"
+            project: "1.21.11"
+          - minecraft: "26.1"
+            project: "26.1"
+          - minecraft: "26.2"
+            project: "26.2"
+          - minecraft: "26.3"
+            project: "26.3"
+          - minecraft: "26.4"
+            project: "26.4"
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Install additional JDK toolchains
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y openjdk-17-jdk openjdk-21-jdk
+
+      - name: Java Setup
+        uses: actions/setup-java@v6
+        with:
+          distribution: corretto
+          java-version: 25
+
+      - name: Gradle Setup
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Make Gradle executable
+        run: chmod +x gradlew
+
+      - name: Run JUnit tests
+        run: |
+          ./gradlew :${{ matrix.project }}:test \
+            -Prelease=true \
+            -Pdev=false
+
+      - name: Upload JUnit reports
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: JUnit-Reports-${{ matrix.minecraft }}
+          path: |
+            **/build/test-results/test/
+            **/build/reports/tests/test/
+          if-no-files-found: ignore
+          retention-days: 7
+
+  gametest:
+    name: GameTests / MC 1.21.4
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Install additional JDK toolchains
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y openjdk-17-jdk openjdk-21-jdk
+
+      - name: Java Setup
+        uses: actions/setup-java@v6
+        with:
+          distribution: corretto
+          java-version: 25
+
+      - name: Gradle Setup
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Make Gradle executable
+        run: chmod +x gradlew
+
+      - name: Run GameTests
+        run: |
+          ./gradlew :1.21.4:runGameTest \
+            -Prelease=true \
+            -Pdev=false
