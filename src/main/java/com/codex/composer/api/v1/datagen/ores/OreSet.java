@@ -191,7 +191,7 @@ public class OreSet {
 
     private String defaultName(Variant variant) {
         return switch (variant) {
-            case RAW_MATERIAL -> id + "_raw";
+            case RAW_MATERIAL -> "raw_" + id;
             case INGOT -> id + "_ingot";
             case NUGGET -> id + "_nugget";
             case STONE_ORE -> id + "_ore";

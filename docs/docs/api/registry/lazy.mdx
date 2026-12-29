@@ -1,18 +1,18 @@
 ---
 title: Lazy Registration
 ---
-Package: &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;com.codex.composer.api.v1.registry.lazy <br/>
-Canonical Name: com.codex.composer.api.v1.registry.lazy.Deferred[...]Registry & util.BrewingRecipeUtils
-
 We all know one of the most boring and monotonous parts of making minecraft mods is dealing with registries. Handling item groups,
 blocks, block items and all that manually can get really repetitive and needs way too much boilerplate. Deferred registries exist
-to fix this exact issue. There are many of them, (14+1[^1] as of 4.0) so documentation will not be provided for all of them, except
+to fix this exact issue. There are many of them, (17+1[^1]+1[^2]+1[^3] as of 4.0) so documentation will not be provided for all of them, except
 for a few which require special logic or work differently.
 
 There is also one of these classes in 'registry.util' called BrewingRecipeUtils, which - as you can probably guess - contains static
 utilities for registering brewing recipes. This class is not instantiatable and is intended to be used in a static context.
 
 [^1]: Counting EmptyDeferredRegistry, the base class for all of them
+[^2]: Counting BaseDeferredRegistry, an instantiatable version of EmptyDeferredRegistry that contains
+a basic register(String, W) method
+[^3]: Counting DeferredPseudoRegistry, an instantiatable deferred registry for AbstractPseudoRegistries
 
 One thing all of them deferred registries have in common, is that they take a mod id; this functionality is provided by EmptyDeferredRegistry,
 the class they all extend. While most registries do not take any extra arguments, there is one exception:

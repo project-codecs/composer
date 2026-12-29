@@ -1,9 +1,6 @@
 ---
 title: Multiblock Host
 ---
-Package: &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;com.codex.composer.api.v1.multiblock <br/>
-Canonical Name: com.codex.composer.api.v1.multiblock.MultiblockHost
-
 Interface that marks any given block entity as a multiblock controller. It is done this way, so it works on things that already extend something else, but a QoL class exists which is a basic block entity that implements this.
 
 The host owns a [`MultiblockController`](./controller), which keeps the state of the multiblock (is it formed, where are its extensions) and does multiblock validation.
