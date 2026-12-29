@@ -124,7 +124,7 @@ java {
     sourceCompatibility = requiredJava
 }
 
-val canPublish = present("CLOUDSMITH_USERNAME") && present("CLOUDSMITH_API_KEY")
+val canPublish = present("REPOSILITE_UNAME") && present("REPOSILITE_SECRET")
 tasks {
     processResources {
         val props = mapOf(
@@ -191,8 +191,8 @@ tasks {
             if (!canPublish) {
                 logger.lifecycle(
                     """
-                    Running a Cloudsmith dry run for ${project.path} because credentials are missing.
-                    Would publish ${prop("mod.group")}:${prop("mod.archives_base_name")}:${project.version} to Cloudsmith.
+                    Running a Maven dry run for ${project.path} because credentials are missing.
+                    Would publish ${prop("mod.group")}:${prop("mod.archives_base_name")}:${project.version} to Maven.
                     Minecraft: ${prop("mod.mc_dep")}
                     Fabric Loader: ${prop("deps.fabric_loader")}
                     Fabric API: ${prop("deps.fapi")}

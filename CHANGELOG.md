@@ -8,85 +8,85 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [6.0] - 2026-12-29
 
 ### Added
-- Registration utilities to BindManager by @zn0n_
-- Stable compatibility for 26.1, 26.2, 26.3 by @zn0n_
-- Unstable compatibility for 26.4 by @zn0n_
-- Deferred argument type registry for 26.4 by @zn0n_
-- Opt-in automatic block and item model generation by @zn0n_
-- The option to make ores have no smelting recipes registered by @zn0n_
-- Instantiatable deferred registrar that works for all registries by @zn0n_
-- Instantiatable deferred pseudo registrar that works for all pseudo registries by @zn0n_
-- Deferred game rule registry by @zn0n_
-- JUnit & Game tests by @zn0n_
+- Registration utilities to BindManager by @zn0n3
+- Stable compatibility for 26.1, 26.2, 26.3 by @zn0n3
+- Unstable compatibility for 26.4 by @zn0n3
+- Deferred argument type registry for 26.4 by @zn0n3
+- Opt-in automatic block and item model generation by @zn0n3
+- The option to make ores have no smelting recipes registered by @zn0n3
+- Instantiatable deferred registrar that works for all registries by @zn0n3
+- Instantiatable deferred pseudo registrar that works for all pseudo registries by @zn0n3
+- Deferred game rule registry by @zn0n3
+- JUnit & Game tests by @zn0n3
 
 ### Changed
-- Deprecate v1/DeferredItemRegistry in favor of v2 by @zn0n_
-- ComposerLanguageProvider extends SemiLanguageProvider to share utility methods by @zn0n_
-- Renamed DeferredItemGroupRegistry#registerItemGroup to #register by @zn0n_
-- Bump fabric api on 1.20.1, 1.21.11 & 26.2 by @zn0n_
-- Move to zn0n3 maven by @zn0n_
-- Switch to ambarella 4.0 on zn0n3 maven by @zn0n_
+- Deprecate v1/DeferredItemRegistry in favor of v2 by @zn0n3
+- ComposerLanguageProvider extends SemiLanguageProvider to share utility methods by @zn0n3
+- Renamed DeferredItemGroupRegistry#registerItemGroup to #register by @zn0n3
+- Bump fabric api on 1.20.1, 1.21.11 & 26.2 by @zn0n3
+- Move to zn0n3 maven by @zn0n3
+- Switch to ambarella 4.0 on zn0n3 maven by @zn0n3
 
 ### Fixed
-- 1.20.6 not working due to invalid mixins by @zn0n_
+- 1.20.6 not working due to invalid mixins by @zn0n3
 
 ### Removed
-- BrewingRecipeUtils above 26.2 by @zn0n_
-- Package & canonical names from documentation by @zn0n_
+- BrewingRecipeUtils above 26.2 by @zn0n3
+- Package & canonical names from documentation by @zn0n3
 
 ## [5.4] - 2026-11-21
 
 ### Added
-- Version-agnostic builder-based packet system by @zn0n_
+- Version-agnostic builder-based packet system by @zn0n3
 
 ### Changed
-- Transferred to data-based versions & properties for ease of use by @zn0n_
-- Transferred to single stonecutter-processed access widener for ease of use by @zn0n_
-- Transferred to automata packets by @zn0n_
-- Un-deprecated ComposerPostInitialization over ComposerLoadedEvent due to registration ordering by @zn0n_
+- Transferred to data-based versions & properties for ease of use by @zn0n3
+- Transferred to single stonecutter-processed access widener for ease of use by @zn0n3
+- Transferred to automata packets by @zn0n3
+- Un-deprecated ComposerPostInitialization over ComposerLoadedEvent due to registration ordering by @zn0n3
 
 ## [5.3.1] - 2026-11-09
 
 ### Changed
-- Renamed the composer loaded event, fixed a server crash by @zn0n_
+- Renamed the composer loaded event, fixed a server crash by @zn0n3
 
 ## [5.3] - 2026-11-08
 
 ### Added
-- DeferredItemRegistry v2 by @zn0n_
-- Base English ore & block set generation by @zn0n_
-- ComposerLoadedEvent over mod json callback by @zn0n_
-- Deferred Status Effect Registry by @zn0n_
-- Deferred Item Registry by @zn0n_
+- DeferredItemRegistry v2 by @zn0n3
+- Base English ore & block set generation by @zn0n3
+- ComposerLoadedEvent over mod json callback by @zn0n3
+- Deferred Status Effect Registry by @zn0n3
+- Deferred Item Registry by @zn0n3
 
 ### Changed
-- Deprecated itemMap and any instance of Function<Variant, Item> in favor of ComposedItemFamily by @zn0n_
+- Deprecated itemMap and any instance of Function<Variant, Item> in favor of ComposedItemFamily by @zn0n3
 
 ### Removed
-- Most thinks in api.v1.data by @zn0n_
+- Most thinks in api.v1.data by @zn0n3
 
 ## [5.2] - 2026-10-31
 
 ### Added
-- Even more automatic block set generation by @zn0n_
-- Automatic ore set generation by @zn0n_
-- Composer data pack, which allows for multiple data providers of the same type, even conflicting ones by @zn0n_
+- Even more automatic block set generation by @zn0n3
+- Automatic ore set generation by @zn0n3
+- Composer data pack, which allows for multiple data providers of the same type, even conflicting ones by @zn0n3
 
 ### Changed
-- Replaced all instances of "if minecraft: " with just "if ", as it's a better shorthand and works the same by @zn0n_
+- Replaced all instances of "if minecraft: " with just "if ", as it's a better shorthand and works the same by @zn0n3
 
 ## [5.1.1] - 2026-10-30
 
 ### Fixed
-- A bug which made it so only the base got registered when using the DeferredItemRegistry to register a whole family by @zn0n_
+- A bug which made it so only the base got registered when using the DeferredItemRegistry to register a whole family by @zn0n3
 
 ## [5.1] - 2026-10-30
 
 ### Added
-- Composed block families for registering entire families automatically by @zn0n_
-- Composer block tag provider for the block family system by @zn0n_
-- Dynamic registry registration by @zn0n_
-- Dynamic registry utilities by @zn0n_
+- Composed block families for registering entire families automatically by @zn0n3
+- Composer block tag provider for the block family system by @zn0n3
+- Dynamic registry registration by @zn0n3
+- Dynamic registry utilities by @zn0n3
 
 ## [5.0.2] - 2026-10-28
 
