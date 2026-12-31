@@ -26,7 +26,12 @@ public final class PacketPlatform {
                     //~ if legacy 'clientboundPlay' -> 'playS2C'
                     PayloadTypeRegistry.playS2C();
 
+            //? if >=1.21.11 {
+            /*if (p.isLarge()) registry.registerLarge(p.payloadId(), p.codec(), p.maxPart());
+            else registry.register(p.payloadId(), p.codec());
+            *///? } else {
             registry.register(p.payloadId(), p.codec());
+            //? }
         } else {
             PayloadTypeRegistry<PacketByteBuf> registry = p.side().serverbound() ?
                     //~ if legacy 'serverboundConfiguration' -> 'configurationC2S'
@@ -34,7 +39,12 @@ public final class PacketPlatform {
                     //~ if legacy 'clientboundConfiguration' -> 'configurationS2C'
                     PayloadTypeRegistry.configurationS2C();
 
+            //? if >=1.21.11 {
+            /*if (p.isLarge()) registry.registerLarge(p.payloadId(), p.codec(), p.maxPart());
+            else registry.register(p.payloadId(), p.codec());
+            *///? } else {
             registry.register(p.payloadId(), p.codec());
+            //? }
         }
         //? }
     }

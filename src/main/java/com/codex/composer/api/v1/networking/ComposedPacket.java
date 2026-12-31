@@ -19,6 +19,7 @@ public abstract class ComposedPacket<C> {
     private final Identifier id;
     private final Side side;
     private final List<Param<?>> params;
+    private final int splitLimit;
 
     //? if <=1.20.4 {
     /*private final PacketType<ComposedPayload> type;
@@ -27,10 +28,11 @@ public abstract class ComposedPacket<C> {
     private final PacketCodec<PacketByteBuf, ComposedPayload> codec;
     //?}
 
-    protected ComposedPacket(Identifier id, Side side, List<Param<?>> params) {
+    protected ComposedPacket(Identifier id, Side side, List<Param<?>> params, int splitLimit) {
         this.id = id;
         this.side = side;
         this.params = List.copyOf(params);
+        this.splitLimit = splitLimit;
 
         if (!side.play) {
             for (Param<?> param : params) {
@@ -51,6 +53,14 @@ public abstract class ComposedPacket<C> {
 
     public Identifier id() { return id; }
     public Side side() { return side; }
+
+    public int maxPart() {
+        return Math.min(side.serverbound() ? 32_000 : 1_000_000, splitLimit);
+    }
+
+    public boolean isLarge() {
+        return splitLimit != -1;
+    }
 
     //? if <=1.20.4 {
     /*public PacketType<ComposedPayload> type() { return type; }

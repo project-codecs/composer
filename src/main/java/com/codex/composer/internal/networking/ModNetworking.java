@@ -20,7 +20,7 @@ import net.minecraft.util.Identifier;
 public class ModNetworking {
     private static final DeferredPacketRegistry PACKETS = new DeferredPacketRegistry(Composer.MOD_ID);
 
-    // S2C
+    // S2C Play
     public static final Packet2<ClientContext, Boolean, Boolean> CLEAR_OVERLAYS = PACKETS.playS2C("clear_overlays")
             .parameter("visible", PacketEndec.BOOL, false)
             .parameter("queue", PacketEndec.BOOL, false)
@@ -39,7 +39,7 @@ public class ModNetworking {
             .handler(ShowOverlayHandler::new)
             .build();
 
-    // C2S
+    // C2S Play
     public static final Packet2<ServerContext, Identifier, Double> SCROLL_ACTION = PACKETS.playC2S("scroll_action")
             .parameter("channel", PacketEndec.IDENTIFIER)
             .parameter("amount", PacketEndec.DOUBLE, 0d)

@@ -3,7 +3,7 @@ mod.archives_base_name = "composer"
 mod.id = "composer"
 mod.group = "com.codex"
 mod.release = "stable"
-mod.version = "6.0"
+mod.version = "6.1"
 
 publish.modrinth = "WJ1ahCDP"
 

@@ -5,34 +5,39 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [6.1] - 2026-12-30
+
+### Added
+- An option to use the Fabric packet splitter on 1.21.11+ by @zn0n3 
+
 ## [6.0] - 2026-12-29
 
 ### Added
-- Registration utilities to BindManager by @zn0n_
-- Stable compatibility for 26.1, 26.2, 26.3 by @zn0n_
-- Unstable compatibility for 26.4 by @zn0n_
-- Deferred argument type registry for 26.4 by @zn0n_
-- Opt-in automatic block and item model generation by @zn0n_
-- The option to make ores have no smelting recipes registered by @zn0n_
-- Instantiatable deferred registrar that works for all registries by @zn0n_
-- Instantiatable deferred pseudo registrar that works for all pseudo registries by @zn0n_
-- Deferred game rule registry by @zn0n_
-- JUnit & Game tests by @zn0n_
+- Registration utilities to BindManager by @zn0n3
+- Stable compatibility for 26.1, 26.2, 26.3 by @zn0n3
+- Unstable compatibility for 26.4 by @zn0n3
+- Deferred argument type registry for 26.4 by @zn0n3
+- Opt-in automatic block and item model generation by @zn0n3
+- The option to make ores have no smelting recipes registered by @zn0n3
+- Instantiatable deferred registrar that works for all registries by @zn0n3
+- Instantiatable deferred pseudo registrar that works for all pseudo registries by @zn0n3
+- Deferred game rule registry by @zn0n3
+- JUnit & Game tests by @zn0n3
 
 ### Changed
-- Deprecate v1/DeferredItemRegistry in favor of v2 by @zn0n_
-- ComposerLanguageProvider extends SemiLanguageProvider to share utility methods by @zn0n_
-- Renamed DeferredItemGroupRegistry#registerItemGroup to #register by @zn0n_
-- Bump fabric api on 1.20.1, 1.21.11 & 26.2 by @zn0n_
-- Move to zn0n3 maven by @zn0n_
-- Switch to ambarella 4.0 on zn0n3 maven by @zn0n_
+- Deprecate v1/DeferredItemRegistry in favor of v2 by @zn0n3
+- ComposerLanguageProvider extends SemiLanguageProvider to share utility methods by @zn0n3
+- Renamed DeferredItemGroupRegistry#registerItemGroup to #register by @zn0n3
+- Bump fabric api on 1.20.1, 1.21.11 & 26.2 by @zn0n3
+- Move to zn0n3 maven by @zn0n3
+- Switch to ambarella 4.0 on zn0n3 maven by @zn0n3
 
 ### Fixed
-- 1.20.6 not working due to invalid mixins by @zn0n_
+- 1.20.6 not working due to invalid mixins by @zn0n3
 
 ### Removed
-- BrewingRecipeUtils above 26.2 by @zn0n_
-- Package & canonical names from documentation by @zn0n_
+- BrewingRecipeUtils above 26.2 by @zn0n3
+- Package & canonical names from documentation by @zn0n3
 
 ## [5.4] - 2026-11-21
 

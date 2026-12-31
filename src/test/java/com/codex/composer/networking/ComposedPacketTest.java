@@ -37,7 +37,8 @@ class ComposedPacketTest {
                         new Param<>("number", PacketEndec.INT, null),
                         new Param<>("words", PacketEndec.list(PacketEndec.STRING), List.of("default"))
                 ),
-                (number, words, context) -> received.addAll(List.of(number, words, context))
+                (number, words, context) -> received.addAll(List.of(number, words, context)),
+                -1
         );
     }
 
@@ -65,7 +66,7 @@ class ComposedPacketTest {
     void registryParametersAreRejectedOutsidePlay() {
         assertTrue(PacketEndec.list(PacketEndec.ITEM_STACK).requiresRegistry());
         List<Param<?>> params = List.of(new Param<>("a", PacketEndec.ITEM_STACK, null), new Param<>("b", PacketEndec.INT, 0));
-        assertThrows(IllegalArgumentException.class, () -> new Packet2<>(Identifier.of("test", "config"), Side.CS2C, params, null));
+        assertThrows(IllegalArgumentException.class, () -> new Packet2<>(Identifier.of("test", "config"), Side.CS2C, params, null, -1));
     }
     //? }
 }

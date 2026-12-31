@@ -48,6 +48,7 @@ public interface PacketEndec<T> {
 
     PacketEndec<Boolean> BOOL = of(PacketByteBuf::writeBoolean, PacketByteBuf::readBoolean);
     PacketEndec<Byte> BYTE = of((b, v) -> b.writeByte(v), PacketByteBuf::readByte);
+    PacketEndec<byte[]> BYTE_ARRAY = of((b, v) -> b.writeByteArray(v), buf -> buf.readByteArray());
     PacketEndec<Short> SHORT = of((b, v) -> b.writeShort(v), PacketByteBuf::readShort);
     PacketEndec<Integer> INT = of(PacketByteBuf::writeVarInt, PacketByteBuf::readVarInt);
     PacketEndec<Long> LONG = of(PacketByteBuf::writeVarLong, PacketByteBuf::readVarLong);

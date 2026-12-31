@@ -10,6 +10,7 @@ import com.codex.composer.api.v1.networking.struct.packet.Packet1;
 import com.codex.composer.api.v1.registry.lazy.DeferredPacketRegistry;
 import net.minecraft.util.Identifier;
 
+import javax.swing.*;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -21,6 +22,7 @@ public final class PacketBuilder1<C, A1> {
     private final DeferredPacketRegistry registry;
     private final List<Param<?>> params;
     private Supplier<Handler1<C, A1>> handler;
+    private int splitLimit = -1;
 
     PacketBuilder1(Identifier id, Side side, DeferredPacketRegistry registry, List<Param<?>> params) {
         this.id = id;
@@ -44,9 +46,21 @@ public final class PacketBuilder1<C, A1> {
         return this;
     }
 
+    //? if >=1.21.11 {
+    /*public PacketBuilder1<C, A1> split(int at) {
+        this.splitLimit = at;
+        return this;
+    }
+
+    public PacketBuilder1<C, A1> split() {
+        this.splitLimit = side.serverbound() ? 32_000 : 1_000_000;
+        return this;
+    }
+    *///? }
+
     public Packet1<C, A1> build() {
         Objects.requireNonNull(handler);
-        Packet1<C, A1> packet = new Packet1<>(id, side, params, PacketHandler.shouldMakeHandler(side) ? handler.get() : null);
+        Packet1<C, A1> packet = new Packet1<>(id, side, params, PacketHandler.shouldMakeHandler(side) ? handler.get() : null, splitLimit);
         registry.track(packet);
         return packet;
     }

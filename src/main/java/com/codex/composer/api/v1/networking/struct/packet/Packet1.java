@@ -12,8 +12,8 @@ import java.util.List;
 public final class Packet1<C, A1> extends ComposedPacket<C> {
     private final Handler1<C, A1> handler;
 
-    public Packet1(Identifier id, Side side, List<Param<?>> params, Handler1<C, A1> handler) {
-        super(id, side, params);
+    public Packet1(Identifier id, Side side, List<Param<?>> params, Handler1<C, A1> handler, int splitLimit) {
+        super(id, side, params, splitLimit);
         this.handler = handler;
     }
 

@@ -21,6 +21,7 @@ public final class PacketBuilder5<C, A1, A2, A3, A4, A5> {
     private final DeferredPacketRegistry registry;
     private final List<Param<?>> params;
     private Supplier<Handler5<C, A1, A2, A3, A4, A5>> handler;
+    private int splitLimit = -1;
 
     PacketBuilder5(Identifier id, Side side, DeferredPacketRegistry registry, List<Param<?>> params) {
         this.id = id;
@@ -44,9 +45,21 @@ public final class PacketBuilder5<C, A1, A2, A3, A4, A5> {
         return this;
     }
 
+    //? if >=1.21.11 {
+    /*public PacketBuilder5<C, A1, A2, A3, A4, A5> split(int at) {
+        this.splitLimit = at;
+        return this;
+    }
+
+    public PacketBuilder5<C, A1, A2, A3, A4, A5> split() {
+        this.splitLimit = side.serverbound() ? 32_000 : 1_000_000;
+        return this;
+    }
+    *///? }
+
     public Packet5<C, A1, A2, A3, A4, A5> build() {
         Objects.requireNonNull(handler);
-        Packet5<C, A1, A2, A3, A4, A5> packet = new Packet5<>(id, side, params, PacketHandler.shouldMakeHandler(side) ? handler.get() : null);
+        Packet5<C, A1, A2, A3, A4, A5> packet = new Packet5<>(id, side, params, PacketHandler.shouldMakeHandler(side) ? handler.get() : null, splitLimit);
         registry.track(packet);
         return packet;
     }

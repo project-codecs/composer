@@ -49,5 +49,5 @@ public final class ClientPacketPlatform {
                     p.dispatch(payload.values(), new ClientConfigContext(ctx.client(), ctx.responseSender())));
             //?}
         }
-        }
+    }
 }
